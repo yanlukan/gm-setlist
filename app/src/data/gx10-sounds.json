@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-27",
+  "updated": "2026-11-28",
   "mode": "up/down",
   "switches": {
     "up": "next song",
@@ -30,19 +30,22 @@
       "memory": "U01-3",
       "sound": "SHIMMER",
       "ctl1": {
-        "name": "WAH",
-        "what": "auto wah on the second amp"
+        "name": "SOLO",
+        "what": "crunch on the second amp, no wah"
       },
       "changes": [],
-      "playing": "light off: the first part and the little keys notes; the pedal is volume, the toe switch does nothing"
+      "playing": "light off: the first part; CTL1 for the solo; then the pedal's toe switch on top = foot wah for the second part of the solo, to the end (toe again = wah off)"
     },
     {
       "title": "I'm Your Man",
       "memory": "U02-1",
-      "sound": "FUNK",
-      "ctl1": null,
+      "sound": "LIGHT CRUNCH",
+      "ctl1": {
+        "name": "DRIVE",
+        "what": "more drive, louder (the end of the song)"
+      },
       "changes": [],
-      "playing": null
+      "playing": "neck pickup"
     },
     {
       "title": "I Can't Make You Love Me",
@@ -177,18 +180,18 @@
       "sound": "NYLON",
       "ctl1": {
         "name": "SOLO",
-        "what": "solo voice: more sustain, louder"
+        "what": "brighter strings, reverb, more echo, louder"
       },
       "changes": [],
-      "playing": "CTL1 for the instrumental melody"
+      "playing": "neck pickup, pick; CTL1 for the solo"
     },
     {
       "title": "Wake Me Up Before You Go-Go",
       "memory": "U05-3",
-      "sound": "CHORUS CLEAN",
+      "sound": "CHORUS DRIVE",
       "ctl1": null,
       "changes": [],
-      "playing": null
+      "playing": "BRIDGE pickup"
     },
     {
       "title": "Freedom! '90",
@@ -196,7 +199,7 @@
       "sound": "ACOUSTIC",
       "ctl1": {
         "name": "SCRATCH",
-        "what": "touch wah on, acoustic down"
+        "what": "touch wah on"
       },
       "changes": [
         {
@@ -221,7 +224,7 @@
     {
       "title": "Roxanne",
       "memory": "U06-2",
-      "sound": "CLEAN",
+      "sound": "SOFT CLEAN",
       "ctl1": null,
       "changes": [],
       "playing": null
@@ -229,7 +232,7 @@
     {
       "title": "Kissing a Fool",
       "memory": "U06-3",
-      "sound": "CLEAN",
+      "sound": "SOFT CLEAN",
       "ctl1": null,
       "changes": [],
       "playing": null
@@ -260,7 +263,7 @@
           "ctl1": "off"
         }
       ],
-      "playing": "guitar volume full"
+      "playing": "BRIDGE pickup, guitar volume full"
     },
     {
       "title": "Last Christmas",

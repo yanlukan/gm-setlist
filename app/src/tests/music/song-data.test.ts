@@ -35,31 +35,32 @@ describe('song notes and cues', () => {
     expect(ctl1Tags('Waiting (Reprise)').size).toBe(0)
   })
 
-  it('promise no CTL1 part in the twelve songs that run on a plain shared sound (2026-11-27)', () => {
-    // Their memories were replaced on the unit by three shared sounds and the
-    // acoustic one, none with a CTL1 part: a tag or a note about CTL1 there
-    // would send the player to a switch that does nothing.
+  it('promise no CTL1 part in the eleven songs that run on a plain sound (2026-11-28)', () => {
+    // Their memories hold a plain sound with no CTL1 part: a tag or a note
+    // about CTL1 there would send the player to a switch that does nothing.
+    // The list is the unit's on the gig day, after the session at the amp
+    // (I'm Your Man got its CTL1 back; 2026-11-27 had twelve).
     const plain: Record<string, string> = {
       'Waiting (Reprise)': 'ACOUSTIC',
       Amazing: 'ACOUSTIC',
-      "I'm Your Man": 'FUNK',
       "I Can't Make You Love Me": 'CLEAN',
       'Too Funky': 'FUNK',
       'Club Tropicana': 'CHORUS CLEAN',
       'Everything She Wants': 'CHORUS CLEAN',
-      'Wake Me Up Before You Go-Go': 'CHORUS CLEAN',
-      Roxanne: 'CLEAN',
-      'Kissing a Fool': 'CLEAN',
+      'Wake Me Up Before You Go-Go': 'CHORUS DRIVE',
+      Roxanne: 'SOFT CLEAN',
+      'Kissing a Fool': 'SOFT CLEAN',
       'Careless Whisper': 'CHORUS CLEAN',
       'Last Christmas': 'FUNK',
     }
     for (const [title, name] of Object.entries(plain)) {
-      expect(soundFor(title), title).toMatchObject({ sound: name, ctl1: null, changes: [], playing: null })
+      expect(soundFor(title), title).toMatchObject({ sound: name, ctl1: null, changes: [] })
+      expect(soundFor(title)?.playing ?? '', title).not.toMatch(/CTL1/)
       expect(ctl1Tags(title).size, title).toBe(0)
     }
     const withCtl1 = GIG_SETLIST_2026.filter(title => soundFor(title)?.ctl1)
     expect(withCtl1).toEqual([
-      'Papa Was a Rolling Stone', 'A Different Corner', 'Fastlove', 'Father Figure', 'Faith',
+      'Papa Was a Rolling Stone', "I'm Your Man", 'A Different Corner', 'Fastlove', 'Father Figure', 'Faith',
       'Outside', 'Jesus to a Child', "Freedom! '90", 'Somebody to Love',
     ])
   })
