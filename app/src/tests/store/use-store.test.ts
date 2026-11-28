@@ -406,13 +406,15 @@ describe('Club Tropicana', () => {
 })
 
 describe('Outside', () => {
-  it('matches the songbook: Gm9/C6 groove, chorus three times round, turning on Dsus4', () => {
+  // The chorus was the book's (Cm6, two bars of Dsus4) until the gig of 2026-11-28: the player said its
+  // chords were wrong and named the bass run D, F, G. Read from the recording's bass and keys.
+  it('keeps the book\'s Gm9/C6 groove; the chorus is the recording\'s, ending on the walk D, F up to G', () => {
     const outside = useStore.getInitialState().allSongs().find(s => s.title === 'Outside')!
     const byName = Object.fromEntries(outside.sections.map(s => [s.name, s.chords]))
     expect(outside.key).toBe('Gm')
     expect(byName.Verse).toBe('|  Gm9  |  C6  |  Gm9  |  C6  |  (x4)')
-    // the turnaround on Dsus4 is the chorus's last line, no section of its own
-    expect(byName.Chorus).toBe('|  Cm7  |  Cm6  |  Gm9  |  Gm  |  (x3)\n|  Cm7  |  Cm6  |  Dsus4  |  Dsus4  |')
+    // the turn is the chorus's last line, no section of its own
+    expect(byName.Chorus).toBe('|  Cm7  |  Cm7  .  Cm7/F  .  |  Gm9  |  Gm  |  (x3)\n|  Cm7  |  %  |  Dm7  |  Dm7  F  .  .  |')
     expect(byName['Chorus end']).toBeUndefined()
     expect(byName.Instrumental).toBe('|  N.C.  |  %  |  %  |  %  |\n|  F/G  |  %  |  %  |  F/G  G7  |') // the break, from the recording
     expect(byName.Outro).toBe('|  Gm9  |  C6  |  Gm9  |  C6  |  (x4)')

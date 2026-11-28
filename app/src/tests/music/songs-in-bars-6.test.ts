@@ -12,12 +12,14 @@ describe('Outside in bars (songbook no. 47)', () => {
   const GROOVE = '|  Gm9  |  C6  |  Gm9  |  C6  |'
   it('writes every line of every section in bars', () => everyLineInBars(OUT))
 
-  it("has the book's chords, with the intro and the groove after each chorus from the recording", () => {
+  // The chorus is the recording's since the gig of 2026-11-28 (the book: Cm7, Cm6, Gm9, Gm and two bars of Dsus4)
+  it("has the book's groove, with the chorus, the intro and the groove after each chorus from the recording", () => {
     expect(sectionBars(OUT)).toEqual({ Intro: 16, Verse: 16, Chorus: 16, 'Post-Chorus': 8, Instrumental: 8, Outro: 16 })
     const chords = chordsIn(OUT)
     expect(chords.Intro).toBe(`${GROOVE}  (x4)`)
     expect(chords.Verse).toBe(`${GROOVE}  (x4)`)
-    expect(chords.Chorus).toBe('|  Cm7  |  Cm6  |  Gm9  |  Gm  |  (x3)\n|  Cm7  |  Cm6  |  Dsus4  |  Dsus4  |')
+    expect(chords.Chorus).toBe('|  Cm7  |  Cm7  .  Cm7/F  .  |  Gm9  |  Gm  |  (x3)\n|  Cm7  |  %  |  Dm7  |  Dm7  F  .  .  |')
+    expect(by(OUT).evidence?.Chorus?.from).toBe('Record')
     expect(chords['Post-Chorus']).toBe(`${GROOVE}  (x2)`)
     expect(chords.Outro).toBe(`${GROOVE}  (x4)`)
   })
@@ -48,10 +50,11 @@ describe('Outside in bars (songbook no. 47)', () => {
     const song = by(OUT)
     expect(song.key).toBe('Gm')
     expect(song.transpose).toBeUndefined()
-    // F/G and G7 are the break's chords, from the recording: the app recommends their shapes
-    expect(withoutShape(OUT).sort()).toEqual(['F/G', 'G7'])
+    // The break's F/G and G7 and the chorus's Cm7/F, Dm7 and F are from the recording: the app recommends
+    // their shapes. The book's boxes for Cm6 and Dsus4 went with their chords (5.2.24).
+    expect(withoutShape(OUT).sort()).toEqual(['Cm7/F', 'Dm7', 'F', 'F/G', 'G7'])
     expect(song.shapes).toEqual({
-      Gm9: '3-5-3-3-3-5', C6: 'x-3-5-5-5-5', Cm7: 'x-3-5-3-4-3', Cm6: 'x-3-7-5-4-3', Gm: '3-5-5-3-3-3', Dsus4: 'x-5-7-7-3-3',
+      Gm9: '3-5-3-3-3-5', C6: 'x-3-5-5-5-5', Cm7: 'x-3-5-3-4-3', Gm: '3-5-5-3-3-3',
     })
   })
 })
