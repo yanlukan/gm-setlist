@@ -361,7 +361,7 @@ describe('band keys that ship with the songs', () => {
   })
 })
 
-describe('all five lower-key songs', () => {
+describe('the four lower-key songs', () => {
   beforeEach(() => {
     useStore.setState(useStore.getInitialState())
   })
@@ -369,12 +369,11 @@ describe('all five lower-key songs', () => {
   it('open in the band key with no lower-key warning', () => {
     const s = useStore.getState()
     const played = Object.fromEntries(
-      ["I'm Your Man", 'Club Tropicana', 'Amazing', 'Wake Me Up Before You Go-Go', 'Careless Whisper']
+      ["I'm Your Man", 'Amazing', 'Wake Me Up Before You Go-Go', 'Careless Whisper']
         .map(t => [t, s.getDisplayKey(t)]),
     )
     expect(played).toEqual({
       "I'm Your Man": 'C',
-      'Club Tropicana': 'A',
       Amazing: 'Am',
       'Wake Me Up Before You Go-Go': 'B',
       'Careless Whisper': 'Cm',
@@ -394,14 +393,15 @@ describe('Club Tropicana', () => {
     useStore.setState(useStore.getInitialState())
   })
 
-  it('is played in A, two semitones under the chart', () => {
+  // It was shown in A until the gig of 2026-11-28, where the band played it in B
+  it('is played in B, the key of the chart and the record', () => {
     const s = useStore.getState()
-    expect(s.getDisplayKey('Club Tropicana')).toBe('A')
+    expect(s.getDisplayKey('Club Tropicana')).toBe('B')
     // The bass transcription and two guitar charts: a chromatic slide into the verse
     const chorus = s.getDisplaySections('Club Tropicana').find(sec => sec.name === 'Chorus')!
-    expect(chorus.chords).toBe('|  A  |  C#m7  |  A  |  C#m7  |\n|  A  |  C#m7  |  A  |  C#m7  .  .  .  .  .  Cm7  Bm7  |')
+    expect(chorus.chords).toBe('|  B  |  D#m7  |  B  |  D#m7  |\n|  B  |  D#m7  |  B  |  D#m7  .  .  .  .  .  Dm7  C#m7  |')
     const verse = s.getDisplaySections('Club Tropicana').find(sec => sec.name === 'Verse')!
-    expect(verse.chords).toBe('|  Em7  |  A  D  |  Em7  |  A  D  |\n|  Em7  |  A  D  |  Em7  |  A  A/C#  .  D  |')
+    expect(verse.chords).toBe('|  F#m7  |  B  E  |  F#m7  |  B  E  |\n|  F#m7  |  B  E  |  F#m7  |  B  B/D#  .  E  |')
   })
 })
 

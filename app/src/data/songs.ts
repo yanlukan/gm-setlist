@@ -428,8 +428,7 @@ export const SONGS: Song[] = [
   },
   {
     title: 'Club Tropicana',
-    lowerKey: true,
-    transpose: -2, // band key A (confirmed 2026-09-28); chart is at the recording's B
+    // Played in B, the recording's key (the player at the gig, 2026-11-28); it was shown in A before
     artist: 'Wham!',
     key: 'B',
     bpm: 118,
@@ -445,9 +444,9 @@ export const SONGS: Song[] = [
       'Last verse': { from: 'Record' },
       'Outro': { from: 'Record' },
     },
-    shapes: { Em7: 'x-7-9-7-8-7', A: '5-7-7-6-5-5', 'C#m7': 'x-4-6-4-5-4', 'A/C#': 'x-4-7-6-5-5', D: 'x-5-7-7-7-5' },
+    shapes: { 'F#m7': 'x-9-11-9-10-9', B: '7-9-9-8-7-7', 'D#m7': 'x-6-8-6-7-6', 'B/D#': 'x-6-9-8-7-7', E: 'x-7-9-9-9-7' },
     shapesFrom: 'Songsterr',
-    notes: 'From a bass transcription of the record (Deon Estus\'s part, transcribed by Tim Fletcher for NoTreble) and two guitar charts that agree with it (Ultimate Guitar version 3, Guvna Guitars). Form: Intro (8 bars of slap bass alone, then the groove), Verse, Chorus, Verse, Chorus, Instrumental, Chorus, Bass solo, Last verse with its longer walk-up, Chorus, Outro to fade. The chorus slides down a semitone at a time into the verse; the verses and the instrumental end on a walk-up to the fourth. The groove is two bars, read from the recording\'s bass, guitar and keys: the second bar moves up to the fourth for its last two beats, and under the bass solo it stays where it is. 118 BPM. The shapes marked Songsterr are the record\'s rhythm guitar as Songsterr\'s transcription plays it, barres between the 6th and 11th frets, moved down two frets to the band\'s key.',
+    notes: 'From a bass transcription of the record (Deon Estus\'s part, transcribed by Tim Fletcher for NoTreble) and two guitar charts that agree with it (Ultimate Guitar version 3, Guvna Guitars). Form: Intro (8 bars of slap bass alone, then the groove), Verse, Chorus, Verse, Chorus, Instrumental, Chorus, Bass solo, Last verse with its longer walk-up, Chorus, Outro to fade. The chorus slides down a semitone at a time into the verse; the verses and the instrumental end on a walk-up to the fourth. The groove is two bars, read from the recording\'s bass, guitar and keys: the second bar moves up to the fourth for its last two beats, and under the bass solo it stays where it is. 118 BPM. The shapes marked Songsterr are the record\'s rhythm guitar as Songsterr\'s transcription plays it, barres between the 6th and 11th frets, in the record\'s key of B, which is the key the band plays it in.',
     form: ['Intro', 'Intro 2', 'Verse', 'Chorus', 'Verse', 'Chorus', 'Instrumental', 'Chorus', 'Bass solo', 'Last verse', 'Chorus', 'Outro'],
     // Bars from the bass transcription, 114 in all, matching the recording at
     // 118 after its sound-effects opening. The fade plays the walk-up once more.

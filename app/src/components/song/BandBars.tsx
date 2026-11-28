@@ -25,7 +25,9 @@ const SHORT = 2
  * the first column, in rows of four or two. A row of eight is laid out a
  * little differently: a line of one or two bars is followed straight away by
  * the next line when both fit in the row, so the row has no hole in its
- * middle and reads left to right; the blank cells come at its end. The cells
+ * middle and reads left to right; the blank cells come at its end. A line of
+ * three bars or more with a repeat count has its row of eight to itself, but
+ * for a line of one or two bars straight before or after it. The cells
  * only one of the two rows draws are pad-four and pad-eight (bands.css).
  * A bar of only dots holds the chord still sounding: the section's last chord
  * before it, across bar lines and lines in bars; none at the section's start,
@@ -41,6 +43,9 @@ function layOut(lines: string[]): Cell[] {
     const tokens = line.split(/\s+/).filter(Boolean)
     return hasBars(tokens) ? barsOf(tokens) : null
   })
+  // A line of three bars or more played more than once: on a row of eight it
+  // has the row to itself, so its count never sits in the middle of a row
+  const repeated = barLines.map(bars => !!bars && bars.length > SHORT && bars.some(bar => bar.some(isRepeatCount)))
   lines.forEach((line, li) => {
     const bars = barLines[li]
     if (!bars) {
@@ -75,8 +80,11 @@ function layOut(lines: string[]): Cell[] {
     // The blank cells of a row of four, and how many of them a row of eight draws
     const four = padsAfter(bars.length)
     const next = barLines[li + 1]
-    const joins = bars.length <= SHORT && !!next && column % 8 !== 0 && (column % 8) + next.length <= 8
-    const eight = joins ? 0 : (4 - (column % 4)) % 4
+    // A line of one or two bars before or after it stays on the repeated line's row
+    const ending = repeated[li] && !!next && next.length <= SHORT
+    const alone = (repeated[li] && !ending) || (repeated[li + 1] && bars.length > SHORT)
+    const joins = !alone && bars.length <= SHORT && !!next && column % 8 !== 0 && (column % 8) + next.length <= 8
+    const eight = joins ? 0 : alone ? (8 - (column % 8)) % 8 : (4 - (column % 4)) % 4
     four.forEach((pad, i) => cells.push({ kind: 'pad', className: i < eight ? pad : `${pad} pad-four` }))
     for (let i = four.length; i < eight; i++) cells.push({ kind: 'pad', className: 'pad-eight' })
     column += eight

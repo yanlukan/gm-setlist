@@ -281,6 +281,8 @@ describe('the list of shapes', () => {
       'Gb/Db': { 16: 'x-4-4-3-2-2' },
       // 5.2.17: the keys' opening chord in Fastlove, over a low A
       'Fmaj7/A': { 10: 'x-0-3-2-1-0' },
+      // 5.2.23: Club Tropicana in B, the walk-up's B/D# two frets above the A/C# it showed
+      'B/D#': { 17: 'x-6-9-8-7-7' },
     }
     const found: Record<string, Record<number, string>> = {}
     for (const song of DEFAULT_SONGS) {

@@ -39,7 +39,8 @@ describe('formatSetlist', () => {
     const text = formatSetlist('GM', inGigOrder, {})
     expect(text).not.toContain('TBC')
     expect(text).toContain("4. I'm Your Man (C, orig. D)")
-    expect(text).toContain('9. Club Tropicana (A, orig. B)')
+    // Club Tropicana is played in B, the record's key
+    expect(text).toContain('9. Club Tropicana (B)')
     expect(text).toContain('15. Wake Me Up Before You Go-Go (B, orig. C)')
     expect(text).toContain('19. Careless Whisper (Cm, orig. Dm)')
   })

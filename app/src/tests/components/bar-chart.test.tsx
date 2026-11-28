@@ -116,6 +116,46 @@ describe('a short line on a row of eight bars', () => {
   })
 })
 
+// At the gig of 2026-11-28 the player mixed up Outside's chorus on Stage: its
+// line played three times and the turn on Dsus4 shared one row of eight, the
+// count small in the middle, and the row read straight through. A line of
+// three bars or more that is played more than once has its row of eight to
+// itself.
+describe('a repeated line on a row of eight bars', () => {
+  it('has the row to itself: the line after it starts the next row', () => {
+    const grid = faith('|  Cm7  |  Cm6  |  Gm9  |  Gm  |  (x3)\n|  Cm7  |  Cm6  |  Dsus4  |  Dsus4  |').querySelector('.bar-grid')!
+    expect(eight(grid)).toEqual(['Cm7', 'Cm6', 'Gm9', 'Gm(x3)', '·', '·', '·', '·', 'Cm7', 'Cm6', 'Dsus4', 'Dsus4'])
+    // Rows of four are as they were
+    expect(cells(grid)).toEqual(['Cm7', 'Cm6', 'Gm9', 'Gm(x3)', 'Cm7', 'Cm6', 'Dsus4', 'Dsus4'])
+    expect(named(grid, 'phrase-start')).toEqual([])
+  })
+
+  it('starts a row of its own after a line played once', () => {
+    const grid = faith('|  A  |  B  |  C  |  D  |\n|  E  |  F  |  G  |  A  |  (x2)\n|  B  |').querySelector('.bar-grid')!
+    expect(eight(grid)).toEqual(['A', 'B', 'C', 'D', '·', '·', '·', '·', 'E', 'F', 'G', 'A(x2)', 'B', '·', '·', '·'])
+  })
+
+  it('leaves two lines played once on one row', () => {
+    const grid = faith('|  A  |  B  |  C  |  D  |\n|  E  |  F  |  G  |  A  |').querySelector('.bar-grid')!
+    expect(eight(grid)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'A'])
+  })
+
+  it('keeps an ending of one or two bars on its row', () => {
+    const grid = faith('|  A  |  B  |  C  |  D  |  (x2)\n|  E  |\n|  F  |  G  |  A  |  B  |').querySelector('.bar-grid')!
+    expect(eight(grid)).toEqual(['A', 'B', 'C', 'D(x2)', 'E', '·', '·', '·', 'F', 'G', 'A', 'B'])
+  })
+
+  it('keeps a lead-in of one or two bars on its row', () => {
+    const grid = faith('|  N.C.  |  %  |\n|  A  |  B  |  C  |  D  |  (x6)').querySelector('.bar-grid')!
+    expect(eight(grid)).toEqual(['N.C.', '%', 'A', 'B', 'C', 'D(x6)', '·', '·'])
+  })
+
+  it('still joins a repeated line of two bars and the ending after it', () => {
+    const grid = faith('|  G  D/F#  |  Em  |  (x8)\n|  G  |').querySelector('.bar-grid')!
+    expect(eight(grid)).toEqual(['GD/F#', 'Em(x8)', 'G', '·'])
+  })
+})
+
 describe('a section written in bars, drawn', () => {
   it('keeps a repeat count at the end of its bar, marks shared bars and draws one double bar', () => {
     const page = faith('|  A  |  B  (x2)  |\n|  F#  N.C.  |')

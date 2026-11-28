@@ -184,9 +184,10 @@ describe('Club Tropicana in bars (the NoTreble bass transcription)', () => {
     expect(Math.abs(formBars(TROP) - recordingBars(TROP, 35))).toBeLessThanOrEqual(2)
   })
 
-  it('stays in B, a whole tone above the band', () => {
+  it('is in B, the key the band plays it in (the player at the gig, 2026-11-28)', () => {
     expect(by(TROP).key).toBe('B')
-    expect(by(TROP).transpose).toBe(-2)
+    expect(by(TROP).transpose).toBeUndefined()
+    expect(by(TROP).lowerKey).toBeUndefined()
   })
 })
 
