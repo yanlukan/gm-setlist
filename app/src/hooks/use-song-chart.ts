@@ -57,6 +57,8 @@ export interface SongChart {
 export function useSongChart(song: Song | undefined): SongChart | null {
   const edits = useStore(s => s.edits)
   const view = useChartView()
+  // The Licks view adds a line under some bars: the chart is fitted again
+  const showLicks = useStore(s => s.showLicks)
   const songEdits = song ? edits[song.title] : undefined
   const { picks: band, span } = useBandPositions(song, songEdits)
   const rule = simplifyRuleFor(song, songEdits, view)
@@ -99,7 +101,7 @@ export function useSongChart(song: Song | undefined): SongChart | null {
       span,
       band,
       unsure,
-      fitKey: JSON.stringify([song.title, readSections, form, keyboard, capo, unsure.map(u => [u.section, u.bar])]),
+      fitKey: JSON.stringify([song.title, readSections, form, keyboard, capo, unsure.map(u => [u.section, u.bar]), showLicks]),
     }
-  }, [song, songEdits, view, rule, band, span])
+  }, [song, songEdits, view, rule, band, span, showLicks])
 }

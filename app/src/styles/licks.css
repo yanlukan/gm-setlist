@@ -1,0 +1,49 @@
+/* The Licks view (docs/superpowers/specs/2026-12-02-licks-view-design.md): the record's guitar
+   fills drawn small under a bar's chords, in their own amber, starting about where their beat is.
+   Only drawn when Show licks is on, so the chords-only chart is unchanged */
+:root { --lick: #fbbf24; }
+body.light { --lick: #b45309; }
+/* A row of its own under the chords: row 2, or row 3 when the bar's chords stagger on two */
+.band-chart .bar-licks {
+  grid-column: 1 / span var(--beats, 1);
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+.band-chart .bar[data-lines='2'] .bar-licks { grid-row: 3; }
+.bar-lick {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lick);
+  font: inherit;
+  font-size: max(14px, 0.5em);
+  font-weight: 700;
+  text-align: left;
+  /* A fill never breaks: its bar is at least as wide as it, as with chords (bands.css) */
+  white-space: nowrap;
+}
+/* Practice starts a fill about where its beat is. Stage, packed tight to fit, starts it at the bar
+   line: an offset is no width to the fit and would push the fill into the next bar */
+.practice-screen .bar-lick { padding-left: var(--lick-at, 0%); }
+button.bar-lick { cursor: pointer; }
+.lick-when { color: var(--text-muted); font-weight: 600; }
+.lick-tag {
+  padding: 0 0.35em;
+  border: 1.5px solid var(--lick);
+  border-radius: 4px;
+}
+.lick-tab {
+  margin: 4px 0 8px;
+  padding: 10px;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--picker-bg);
+  color: var(--text);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.35;
+}

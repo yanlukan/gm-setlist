@@ -51,6 +51,8 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
   const setInstrument = useStore(s => s.setInstrument)
   const simpleChords = useStore(s => s.simpleChords)
   const toggleSimpleChords = useStore(s => s.toggleSimpleChords)
+  const showLicks = useStore(s => s.showLicks)
+  const toggleShowLicks = useStore(s => s.toggleShowLicks)
   const guitar = useStore(s => s.guitar)
   const setGuitar = useStore(s => s.setGuitar)
   const theme = useStore(s => s.theme)
@@ -94,6 +96,10 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
             Instrument: {instrument}
           </button>
           <button className="more-item" aria-pressed={simpleChords} onClick={toggleSimpleChords}>Simplify chords</button>
+          {/* The Licks view: the record's guitar fills in their bars. Guitar parts, so not for the keyboard */}
+          {instrument === 'guitar' && (
+            <button className="more-item" aria-pressed={showLicks} onClick={toggleShowLicks}>Show licks</button>
+          )}
           {/* Each song's own guitar, then electric for all, then acoustic for all */}
           {instrument === 'guitar' && (
             <button

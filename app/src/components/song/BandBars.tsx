@@ -9,6 +9,8 @@ interface Props {
   renderTokens: (text: string) => ReactNode
   /** A mark drawn inside a bar, by its number in the section (every bar of every line in bars, from 0). */
   markFor?: (bar: number) => ReactNode
+  /** The Licks view: the fills drawn under a bar's chords, by the bar's number in the section. */
+  licksFor?: (bar: number) => ReactNode
 }
 
 type Cell =
@@ -93,7 +95,7 @@ function layOut(lines: string[]): Cell[] {
 }
 
 /** A section's bars, as cells of the band's grid. */
-export function BandBars({ lines, renderTokens, markFor }: Props) {
+export function BandBars({ lines, renderTokens, markFor, licksFor }: Props) {
   return (
     <div className="bar-grid">
       {layOut(lines).map((cell, i) => {
@@ -103,11 +105,12 @@ export function BandBars({ lines, renderTokens, markFor }: Props) {
         const { beats, chords } = beatsOf(cell.tokens)
         // A bar with a mark keeps room clear for it on the right
         const mark = markFor?.(cell.number)
+        const licks = licksFor?.(cell.number)
         const style = { '--beats': Math.max(beats, 1) } as CSSProperties
         return (
           <div
             key={i}
-            className={(mark ? [...cell.classes, 'bar-marked'] : cell.classes).join(' ')}
+            className={[...cell.classes, ...(mark ? ['bar-marked'] : []), ...(licks ? ['bar-licked'] : [])].join(' ')}
             style={style}
             data-beats={beats}
             // Its chords as written: the fit draws bars of a section with the same ones the same way
@@ -135,6 +138,7 @@ export function BandBars({ lines, renderTokens, markFor }: Props) {
               return null
             })}
             {mark}
+            {licks}
           </div>
         )
       })}

@@ -23,6 +23,8 @@ export interface ViewSettings {
   instrument: Instrument
   /** Practice shows the song's chord shapes in a row under the chart. Saved. */
   shapesRow: boolean
+  /** The Licks view: the record's guitar fills and licks drawn in their bars. Saved. */
+  showLicks: boolean
   /** The bar's open sheet, if any. Not saved. Previous, Next and the pedal close it. */
   openSheet: SheetName | null
   toggleTheme: () => void
@@ -31,6 +33,7 @@ export interface ViewSettings {
   setGuitar: (guitar: Guitar | 'auto') => void
   setInstrument: (instrument: Instrument) => void
   toggleShapesRow: () => void
+  toggleShowLicks: () => void
   /** Opens the sheet, or closes it when it is already open. */
   toggleSheet: (name: SheetName) => void
   closeSheet: () => void
@@ -54,6 +57,7 @@ export function viewSettings(set: Set, get: Get, canSave: () => boolean): ViewSe
     guitar: 'auto',
     instrument: 'guitar',
     shapesRow: true,
+    showLicks: false,
     openSheet: null,
 
     toggleTheme: () => {
@@ -91,6 +95,11 @@ export function viewSettings(set: Set, get: Get, canSave: () => boolean): ViewSe
       persist('save shapesRow', () => saveSetting('shapesRow', get().shapesRow))
     },
 
+    toggleShowLicks: () => {
+      set(state => ({ showLicks: !state.showLicks }))
+      persist('save showLicks', () => saveSetting('showLicks', get().showLicks))
+    },
+
     toggleSheet: name => set(state => ({ openSheet: state.openSheet === name ? null : name })),
     closeSheet: () => set({ openSheet: null }),
   }
@@ -101,15 +110,16 @@ export function viewSettings(set: Set, get: Get, canSave: () => boolean): ViewSe
  * or not one the app knows is left out, so the default stays.
  */
 export async function readViewSettings(): Promise<
-  Partial<Pick<ViewSettings, 'theme' | 'viewMode' | 'simpleChords' | 'guitar' | 'instrument' | 'shapesRow'>>
+  Partial<Pick<ViewSettings, 'theme' | 'viewMode' | 'simpleChords' | 'guitar' | 'instrument' | 'shapesRow' | 'showLicks'>>
 > {
-  const [theme, viewMode, simpleChords, guitar, instrument, shapesRow] = await Promise.all([
+  const [theme, viewMode, simpleChords, guitar, instrument, shapesRow, showLicks] = await Promise.all([
     getTheme(),
     getSetting<ViewMode>('viewMode'),
     getSetting<boolean>('simpleChords'),
     getSetting<Guitar | 'auto'>('guitar'),
     getSetting<Instrument>('instrument'),
     getSetting<boolean>('shapesRow'),
+    getSetting<boolean>('showLicks'),
   ])
   return {
     ...(theme && { theme }),
@@ -118,5 +128,6 @@ export async function readViewSettings(): Promise<
     ...((guitar === 'auto' || guitar === 'acoustic' || guitar === 'electric') && { guitar }),
     ...((instrument === 'guitar' || instrument === 'keyboard') && { instrument }),
     ...(typeof shapesRow === 'boolean' && { shapesRow }),
+    ...(typeof showLicks === 'boolean' && { showLicks }),
   }
 }

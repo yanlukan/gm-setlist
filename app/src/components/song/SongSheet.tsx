@@ -10,6 +10,7 @@ import { useSwipe } from '../../hooks/use-swipe'
 import { ChartEditor } from '../edit/ChartEditor'
 import type { UnsureBar } from '../../music/evidence'
 import { ChartBody } from './ChartBody'
+import type { Lick } from '../../music/licks'
 import { EmptyList } from './EmptyList'
 
 interface Props {
@@ -19,13 +20,15 @@ interface Props {
   onPick?: (chord: string) => void
   /** The mark on an unsure bar is a button that opens what the sources say. */
   onUnsure?: (bar: UnsureBar) => void
+  /** A fill in the Licks view is a button that opens its tab. */
+  onLick?: (lick: Lick) => void
 }
 
 /**
  * Practice's chart: read, with a tap on a chord picking it for its shapes, or
  * edited in place with the chord keyboard under it.
  */
-export function SongSheet({ picked = null, onPick, onUnsure }: Props) {
+export function SongSheet({ picked = null, onPick, onUnsure, onLick }: Props) {
   const { song } = useShownSong()
   const chart = useSongChart(song)
   const editMode = useStore(s => s.editMode)
@@ -110,6 +113,7 @@ export function SongSheet({ picked = null, onPick, onUnsure }: Props) {
           onChord={onPick}
           picked={picked}
           onUnsure={onUnsure}
+          onLick={onLick}
         />
       </div>
     </div>

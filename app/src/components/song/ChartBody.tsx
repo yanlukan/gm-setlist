@@ -1,4 +1,4 @@
-import { Fragment, type Ref } from 'react'
+import { Fragment, type CSSProperties, type Ref } from 'react'
 import { BEAT } from '../../music/bars'
 import { isChartMark, sectionColor } from '../../music/theory'
 import { hasShapes } from '../../music/voicings'
@@ -7,6 +7,9 @@ import type { SongChart } from '../../hooks/use-song-chart'
 import { BandChart } from './BandChart'
 import { ctl1Tags } from '../../music/gx10'
 import type { UnsureBar } from '../../music/evidence'
+import { useStore } from '../../store/use-store'
+import { beatName, licksInBar, licksOf, shownNotes, type Lick } from '../../music/licks'
+import { playedKey as bandKeyOf } from '../../music/setlist-text'
 
 interface Props {
   chart: SongChart
@@ -16,12 +19,15 @@ interface Props {
   picked?: string | null
   /** Practice: the mark on an unsure bar is a button. Absent on Stage, where the mark only shows. */
   onUnsure?: (bar: UnsureBar) => void
+  /** Practice: a fill in the Licks view is a button that opens its tab. Absent on Stage. */
+  onLick?: (lick: Lick) => void
   sectionsRef?: Ref<HTMLDivElement>
 }
 
 /** The chart's parts and chords: the same on both screens, only what reacts to a tap differs. */
-export function ChartBody({ chart, onChord, picked = null, onUnsure, sectionsRef }: Props) {
+export function ChartBody({ chart, onChord, picked = null, onUnsure, onLick, sectionsRef }: Props) {
   const { readSections, bands, keyboard, song } = chart
+  const showLicks = useStore(s => s.showLicks)
 
   // In bands a chord is drawn in its parts: Practice draws the ending small and
   // raised and the bass a little smaller (practice.css); Stage draws them as one
@@ -62,6 +68,51 @@ export function ChartBody({ chart, onChord, picked = null, onUnsure, sectionsRef
       </button>
     ) : (
       <span className="bar-unsure" role="img" aria-label="Unsure bar">?</span>
+    )
+  }
+
+  // The Licks view: the record's fills under the chords of their bar, from their beat,
+  // moved with the chords (to the shapes' key under a capo).
+  // Never for the keyboard player: these are guitar parts
+  const licks = showLicks && !keyboard ? licksOf(song.title) : []
+  const beatsPerBar = Number(song.timeSignature?.split('/')[0]) || 4
+  const bandKey = bandKeyOf(song).key ?? ''
+  const licksFor = (section: number, bar: number) => {
+    const name = readSections[section]?.name
+    const here = name ? licksInBar(licks, name, bar) : []
+    if (!here.length) return null
+    return (
+      <span className="bar-licks">
+        {here.map((lick, i) => {
+          // Where in the bar it starts: beat 3 of 4 is half way along
+          const style = { '--lick-at': `${Math.min(Math.max((lick.beat - 1) / beatsPerBar, 0), 0.75) * 100}%` } as CSSProperties
+          const text = lick.kind === 'lick' ? (lick.name ? `Lick: ${lick.name}` : 'Lick') : shownNotes(lick, bandKey, chart.shapesKey)
+          const body = (
+            <>
+              {lick.when && <span className="lick-when">{lick.when} </span>}
+              <span className={lick.kind === 'lick' ? 'lick-tag' : 'lick-notes'}>{text}</span>
+            </>
+          )
+          const label = `${lick.kind === 'lick' ? 'Lick' : 'Fill'} from ${beatName(lick.beat)}${lick.when ? `, ${lick.when}` : ''}: ${text}`
+          return onLick ? (
+            <button
+              key={i}
+              type="button"
+              className="bar-lick"
+              style={style}
+              aria-label={`${label}. Show the tab`}
+              onClick={e => {
+                e.stopPropagation()
+                onLick(lick)
+              }}
+            >
+              {body}
+            </button>
+          ) : (
+            <span key={i} className="bar-lick" style={style} aria-label={label}>{body}</span>
+          )
+        })}
+      </span>
     )
   }
 
@@ -108,6 +159,7 @@ export function ChartBody({ chart, onChord, picked = null, onUnsure, sectionsRef
           sections={readSections}
           renderTokens={renderTokens}
           markFor={markFor}
+          licksFor={licks.length ? licksFor : undefined}
           // Where the GX-10's CTL1 goes on or off: the guitarist's, not the keyboard's
           tags={keyboard ? undefined : ctl1Tags(song.title)}
         />

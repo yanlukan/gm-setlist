@@ -11,13 +11,15 @@ interface Props {
   tags?: ReadonlyMap<string, string>
   /** A mark drawn inside a bar, by the section's index and the bar's number in it. */
   markFor?: (section: number, bar: number) => ReactNode
+  /** The Licks view: fills drawn under a bar's chords, by the section's index and the bar's number in it. */
+  licksFor?: (section: number, bar: number) => ReactNode
 }
 
 /**
  * A chart in bands: each section a band tinted in its colour, its letter
  * (A, B, C in chart order) and name in a gutter beside its bars.
  */
-export function BandChart({ sections, renderTokens, tags, markFor }: Props) {
+export function BandChart({ sections, renderTokens, tags, markFor, licksFor }: Props) {
   const letters = sectionLetters(sections.map(s => s.name))
   return (
     <>
@@ -29,7 +31,10 @@ export function BandChart({ sections, renderTokens, tags, markFor }: Props) {
             {tags?.get(section.name) && <Ctl1Tag text={tags.get(section.name)!} />}
           </div>
           <div className="chart-chords">
-            <BandBars lines={section.chords.trim() ? section.chords.split('\n') : []} renderTokens={renderTokens} markFor={markFor && (bar => markFor(i, bar))} />
+            <BandBars lines={section.chords.trim() ? section.chords.split('\n') : []} renderTokens={renderTokens}
+              markFor={markFor && (bar => markFor(i, bar))}
+              licksFor={licksFor && (bar => licksFor(i, bar))}
+            />
           </div>
         </div>
       ))}
