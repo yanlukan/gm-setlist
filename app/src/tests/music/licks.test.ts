@@ -25,12 +25,12 @@ describe('lick data', () => {
     }
   })
 
-  it('holds the record fills of the six songs and the three written licks', () => {
+  it('holds the record fills of the six songs, the three written licks and the Somebody to Love solo', () => {
     expect(Object.keys(LICKS).sort()).toEqual([
-      'Faith', 'Fastlove', 'Father Figure', "I Can't Make You Love Me", 'Jesus to a Child', 'Kissing a Fool', 'Papa Was a Rolling Stone',
+      'Faith', 'Fastlove', 'Father Figure', "I Can't Make You Love Me", 'Jesus to a Child', 'Kissing a Fool', 'Papa Was a Rolling Stone', 'Somebody to Love',
     ])
     const longOnes = Object.values(LICKS).flat().filter(l => l.kind === 'lick').map(l => l.name)
-    expect(longOnes.sort()).toEqual(['Intro melody', 'Keys bit', 'Outro guitar'])
+    expect(longOnes.sort()).toEqual(['Guitar solo', 'Intro melody', 'Keys bit', 'Outro guitar'])
   })
 })
 
