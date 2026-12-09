@@ -4,6 +4,8 @@ Band key B, chart key C (band plays a semitone lower). Tempo 82 in the app's cou
 
 How it was checked: I measured the loudness of each eighth note in the vocals, piano, other (sax, horns) and guitar stems over all 76 bars, then read the guitar stem's pitch wherever the voice dropped.
 
+Bar numbers follow the chart as of PlayBook 5.3.3. Its bars are now the recording's, the ones the drummer's click counts: the chart had been written two beats late from the first verse on. The Pre-Chorus has a fifth bar, half as long as the others, for the stop before the chorus, and the Link's fourth bar is half as long too (78 bars in all).
+
 ## Best places
 
 None. I could not find a single gap that the voice and the keys or horns leave free:
@@ -15,12 +17,12 @@ None. I could not find a single gap that the voice and the keys or horns leave f
 
 ## On the record (the guitar's own parts, not fills)
 
-- **Intro bars 1-3 (from 0:03), beats 2-4:** a low single-note figure, measured as G-A/B♭-C at record pitch. In the band key it is **F♯ - G♯/A - B**. Play it as the record does; it is the part.
-- **Link bar 4 into Verse 2 (1:12-1:13):** the guitar stabs the chord and then plays a short rise from E to G on the downbeat of the verse (band key **E♭ to F♯**). This was read from the guitar stem. It is short and on the record, so keep it if you already play it. It is not a new fill.
+- **Intro bars 1-3 (from 0:03), from beat 4 into the next bar's first beat:** a low single-note figure, measured as G-A/B♭-C at record pitch. In the band key it is **F♯ - G♯/A - B**. Play it as the record does; it is the part.
+- **Link bar 4 into Verse 2 (1:11-1:13):** the guitar stabs the chord in the Link's last bar (the half bar) and then plays a short rise from E to G in the verse's first bar (band key **E♭ to F♯**). This was read from the guitar stem. It is short and on the record, so keep it if you already play it. It is not a new fill.
 
 ## Leave alone
 
-- Pre-Chorus bar 4, beats 3-4 (0:37, 1:36): the record's guitar stops here. Leave the drop into the Chorus empty.
+- Pre-Chorus bar 5, the half bar (0:37, 1:36): the record's guitar stops after the hit on its first beat. Leave the drop into the Chorus empty.
 - Link bars 2-3 (1:04-1:10, 2:03-2:08): this is the piano's figure.
 - Instrumental bars 1-4 (2:11-2:22): sax solo.
 - Chorus after the Bridge, bars 2 and 4 (2:37-2:46): horn answers to the voice.

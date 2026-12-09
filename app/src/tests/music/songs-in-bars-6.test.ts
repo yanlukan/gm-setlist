@@ -101,46 +101,66 @@ describe('Father Figure in bars (songbook no. 15)', () => {
 
 describe('Wake Me Up Before You Go-Go in bars (published chords, bars and form from the recording)', () => {
   const WMU = 'Wake Me Up Before You Go-Go'
+  // Two bars are only half as long (two beats, one bar of the recording's fast
+  // count): the Pre-Chorus's fifth and the Link's fourth. Each comes twice in
+  // the song order: together two bars of time.
+  const HALF_BARS = 2
   it('writes every line of every section in bars', () => everyLineInBars(WMU))
 
-  it('keeps the published chords, placed in the bar as the recording plays them', () => {
-    expect(sectionBars(WMU)).toEqual({ Intro: 4, Verse: 4, 'Pre-Chorus': 4, Chorus: 8, Link: 4, Instrumental: 4, Bridge: 4 })
+  it("keeps the published chords, in the recording's bars (the bars of the drummer's click, 2026-12-09)", () => {
+    expect(sectionBars(WMU)).toEqual({ Intro: 4, Verse: 4, 'Pre-Chorus': 5, Chorus: 8, Link: 4, Instrumental: 4, Bridge: 4 })
     const chords = chordsIn(WMU)
     expect(chords.Intro).toBe('|  C  |  %  |  %  |  %  |')
-    expect(chords['Pre-Chorus']).toBe('|  Em  F  |  Em  Dm  |  Em  F  |  G  |')
     expect(chords.Bridge).toBe('|  Dm  Em  |  F  Em  |  Dm  Em  |  F  G  |')
   })
 
-  it('reads the verse and the chorus from the recording, bar by bar (2026-11-23)', () => {
-    // Bass, guitar and keys stems, a beat at a time. Verse: the Dm sits on the
-    // third beat of bars 1 and 3 and C is back on the fourth; bar 2 stays on C
-    // and bar 4 is Dm (the chart had C Dm in all four). Chorus: every second
-    // bar is Dm for two beats and C again for the other two, the last one too
-    // (the chart had a whole bar of Dm, and C for the last bar).
+  it('plays the verse and the chorus on the same two bars: a bar of C, then Dm and C', () => {
+    // Bar 1 is the kick's first hit (0:01.2) and the verse starts on bar 5,
+    // with the crash (0:13.0). Bass, guitar and keys stems, half a beat at a
+    // time, both verses and the choruses: bass and guitar are on C through
+    // the first bar, on D for the first two beats of the second and on C
+    // again for the other two (the C comes an eighth early). The chart had
+    // the verse two beats late, with a whole bar of C where the recording
+    // plays Dm and C.
     const chords = chordsIn(WMU)
-    expect(chords.Verse).toBe('|  C  .  Dm  C  |  C  |  C  .  Dm  C  |  Dm  |')
+    expect(chords.Verse).toBe('|  C  |  Dm  C  |  C  |  Dm  C  |')
     expect(chords.Chorus).toBe('|  C  |  Dm  C  |  C  |  Dm  C  |  (x2)')
     expect(by(WMU).evidence?.Verse?.from).toBe('Record')
     expect(by(WMU).evidence?.Chorus?.from).toBe('Record')
   })
 
-  it('writes the organ link after the first two choruses, not the opening vamp again', () => {
-    // 1:02 to 1:14 and 2:01 to 2:13 on the recording: the keys play F and C7,
-    // two bars each time round, and the last bar comes home to C. The chart
-    // repeated the 4 bars of C from the start there.
+  it('starts the pre-chorus on Dm and ends it with the stop: a half bar, G on its first beat', () => {
+    // 0:24.8 and 1:23.7: the bass is on D on the pre-chorus's first beat (the
+    // chart started it two beats late, on Em). After its four bars the band
+    // hits G twice on one beat (0:36.5 and 1:35.4, the snare with it, no
+    // kick) and is silent for the next: one bar of the recording's fast
+    // count, half a bar here. The chorus starts on the crash after it
+    // (0:38.0 and 1:36.9).
     const chords = chordsIn(WMU)
-    expect(chords.Link).toBe('|  F  C7  |  C7  |  F  C7  |  C7  C  |')
+    expect(chords['Pre-Chorus']).toBe('|  Dm  Em  |  F  Em  |  Dm  Em  |  F  G  |\n|  G  N.C.  |')
+    expect(chords['Pre-Chorus'].split('\n')[0]).toBe(chords.Bridge)
+    expect(by(WMU).evidence?.['Pre-Chorus']?.from).toBe('Record')
+    expect(by(WMU).notes).toMatch(/half as long/)
+  })
+
+  it('writes the organ link after the first two choruses: three bars and a half bar, then the verse', () => {
+    // 1:01.6 to 1:11.9 and 2:00.5 to 2:10.8 on the recording: the keys play F
+    // and C7, seven bars of the recording's fast count (F, C7, C7, C7, F, C7,
+    // C7). The chart had four full bars, the last ending on C: that C was the
+    // first two beats of the verse.
+    const chords = chordsIn(WMU)
+    expect(chords.Link).toBe('|  F  C7  |  C7  |  F  C7  |  C7  |')
     expect(by(WMU).evidence?.Link?.from).toBe('Record')
   })
 
-  it('has the verse chords without the voice before the bridge, ending on C', () => {
-    // 2:13 to 2:22: the band plays the verse once with no singing. Its last
-    // bar is C, and only half as long (a sentence in the notes): the bridge
-    // comes in two beats early.
+  it('has the verse chords without the voice before the bridge, four full bars', () => {
+    // 2:10.8 to 2:22.5: the band plays the verse once with no singing, and
+    // the bridge starts on its Dm in the bar after. The stop before the last
+    // chorus is inside the bridge's fourth bar (the drums leave its last
+    // beat out), so the chorus follows four full bars at 2:34.3.
     const chords = chordsIn(WMU)
-    expect(chords.Instrumental).toBe('|  C  .  Dm  C  |  C  |  C  .  Dm  C  |  C  |')
+    expect(chords.Instrumental).toBe(chords.Verse)
     expect(by(WMU).evidence?.Instrumental?.from).toBe('Record')
-    expect(by(WMU).notes).toMatch(/half as long/)
   })
 
   it('plays the link after the first two choruses, the instrumental and the bridge, and the chorus three times to the end', () => {
@@ -151,7 +171,10 @@ describe('Wake Me Up Before You Go-Go in bars (published chords, bars and form f
   })
 
   it('comes to the length of the recording, to where the fade has gone (3:46)', () => {
-    expect(Math.abs(formBars(WMU) - recordingBars(WMU, 2.32, 226.1))).toBeLessThanOrEqual(2)
+    // 78 bars, as the click counts them. Bar 1 is at 0:01.2 on the recording;
+    // the four half bars are two bars of time.
+    expect(formBars(WMU)).toBe(78)
+    expect(Math.abs(formBars(WMU) - HALF_BARS - recordingBars(WMU, 1.2, 226.1))).toBeLessThanOrEqual(1)
   })
 
   it("stays a semitone down in the band's key B, with its sound", () => {
