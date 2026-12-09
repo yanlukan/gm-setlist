@@ -112,7 +112,7 @@ describe('song order from the notes (2026-10-09)', () => {
   it('Somebody to Love plays its solo over a verse and a chorus, then the coda, the riff and the long ending', () => {
     expect(by('Somebody to Love').form).toEqual([
       'Intro', 'Verse', 'Chorus', 'Turnaround', 'Verse', 'Chorus', 'Chorus end', 'Bridge',
-      'Solo', 'Turnaround', 'Verse', 'Coda', 'Break', 'Riff', 'Build', 'Outro',
+      'Solo', 'Turnaround', 'Verse', 'Coda', 'Break', 'Riff', 'Build', 'Crowd', 'Outro', 'Ending',
     ])
   })
 

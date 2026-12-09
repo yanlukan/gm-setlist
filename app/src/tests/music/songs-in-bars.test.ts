@@ -432,14 +432,25 @@ describe('Jesus to a Child in bars (songbook no. 35)', () => {
 
   it("has the book's bars, with the intro from the recording", () => {
     expect(sectionBars(JESUS)).toEqual({
-      Intro: 2, Instrumental: 8, Verse: 8, 'Pre-Chorus': 8, Chorus: 16, Bridge: 15, 'Last Chorus': 25,
+      Intro: 2, Instrumental: 8, Verse: 8, 'Pre-Chorus': 8, Chorus: 16, Bridge: 16, 'Last Chorus': 24,
     })
     const chords = Object.fromEntries(by(JESUS).sections.map(s => [s.name, s.chords]))
     expect(chords.Intro).toBe('|  C#m  |  %  |')
     expect(chords.Verse).toBe(VERSE)
     expect(chords.Instrumental).toBe(VERSE)
     expect(chords['Pre-Chorus']).toBe('|  F#m7  |  B  |  F#m7  |  B  |\n|  Emaj7  |  G#7sus4  |  G#  |  %  |')
-    expect(chords['Last Chorus'].split('\n').slice(-2)).toEqual(['|  G#m7  |  F#m7  |  G#aug  |  C#m11  |', '|  %  |'])
+    expect(chords['Last Chorus'].split('\n').slice(-2)).toEqual(['|  C#m7  |  B  |  Amaj7  |  G#m7  |', '|  F#m7  |  G#aug  |  C#m11  |  %  |'])
+  })
+
+  it('starts the last chorus where the first two start, on the C#m7 in the bar after the bridge (5:37)', () => {
+    // On the recording the last bar of the Bridge is a C#m, the band still
+    // playing and the voice leading in; the chorus's round, C#m7 to B, starts
+    // in the bar after it (bar 123 of the song), as it does after each
+    // Pre-Chorus. The chart had that C#m bar as the first of the Last Chorus,
+    // a bar before the drummer's click says Last Chorus.
+    const lines = Object.fromEntries(by(JESUS).sections.map(s => [s.name, s.chords.split('\n')]))
+    expect(lines.Bridge[lines.Bridge.length - 1]).toBe('|  C#m  |')
+    expect(lines['Last Chorus'].slice(0, 4)).toEqual(lines.Chorus)
   })
 
   it('starts the chorus on C#m7 both times round, by ear from the record (the book has G#m7)', () => {
@@ -703,7 +714,11 @@ describe('Last Christmas in bars (published chords, form from the recording)', (
   })
 
   it('comes to the length of the recording, to where the fade has gone (4:24), with the band\'s last D', () => {
-    expect(Math.abs(formBars(XMAS) - recordingBars(XMAS, 0.224, 264.2))).toBeLessThanOrEqual(3)
+    // The last D is the band's own ending: the recording fades during the last
+    // round and never reaches it. At 107, the recording's tempo (106.87), the
+    // fade has gone a little over two bars before that round ends.
+    const onTheRecord = formBars(XMAS) - 1
+    expect(Math.abs(onTheRecord - recordingBars(XMAS, 0.224, 264.2))).toBeLessThanOrEqual(3)
   })
 
   it('stays in D with its sound and no shapes of its own', () => {

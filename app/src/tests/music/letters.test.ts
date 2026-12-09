@@ -13,7 +13,7 @@ describe('section letters', () => {
     expect(letters('Kissing a Fool')).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'])
     expect(letters('Faith')).toEqual(['A', 'B', 'C', 'D', 'E', 'F'])
     const longest = letters('Somebody to Love')
-    expect(longest[longest.length - 1]).toBe('L')
+    expect(longest[longest.length - 1]).toBe('N')
   })
 
   it('keeps the first letter for a name used twice', () => {

@@ -168,46 +168,72 @@ describe('Somebody to Love in bars (songbook no. 52)', () => {
   const STL = 'Somebody to Love'
   const VERSE = '|  G  D/F#  Em  .  |  G  A  D  .  |\n|  G  D/F#  Em  .  |  A7  D7  |  G  A7  D  .  |'
   const CHORUS = '|  D  A/C#  D  C  |  G  |  G  D/F#  Em  C  |'
-  // Six bars in the song order are 6/8, half a 12/8 bar each: two in each
-  // Turnaround, one in the Chorus end and one in the Bridge.
-  const HALF_BARS = 3
+  // Two bars in the song order are 6/8, half a 12/8 bar each: the C/D in the
+  // Chorus end and the D in the Bridge. Together they are one bar of time.
+  const HALF_BARS = 1
   it('writes every line of every section in bars', () => everyLineInBars(STL))
 
-  it("has the book's bars, with the long ending from the recording", () => {
+  it("has the book's bars up to the coda, and the recording's from the break on", () => {
     expect(sectionBars(STL)).toEqual({
-      Intro: 2, Verse: 5, Chorus: 3, Turnaround: 4, 'Chorus end': 3, Bridge: 8, Solo: 8,
-      Coda: 3, Break: 5, Riff: 10, Build: 7, Outro: 17,
+      Intro: 2, Verse: 5, Chorus: 3, Turnaround: 3, 'Chorus end': 3, Bridge: 8, Solo: 8,
+      Coda: 3, Break: 2, Riff: 10, Build: 5, Crowd: 1, Outro: 14, Ending: 5,
     })
     const chords = chordsIn(STL)
     expect(chords.Intro).toBe('|  G  D/F#  Em  .  |  C  D  |')
     expect(chords.Verse).toBe(VERSE)
     expect(chords.Chorus).toBe(CHORUS)
-    expect(chords.Turnaround).toBe('|  C/D  |  G  G/F#  |  Em  |  C  D  |')
+    // Two beats to every chord, 12 beats in all (0:41.2 and 2:17.4): the book
+    // writes the same chords as four bars, two of them 6/8
+    expect(chords.Turnaround).toBe('|  C/D  G  |  G/F#  Em  |  C  D  |')
     expect(chords['Chorus end']).toBe('|  C/D  |  G  |  %  |')
     expect(chords.Bridge).toBe('|  C  |  %  |  F  |  Fm  |\n|  A7  |  %  |  D  |  G/D  |')
     expect(chords.Solo).toBe(`${VERSE}\n${CHORUS}`)
     expect(chords.Coda).toBe('|  D  A/C#  D  C  |  C  |  %  |')
-    expect(chords.Break).toBe('|  N.C.  |  %  |  %  |  %  |  %  |')
     expect(chords.Riff).toBe('|  G5  |  %  |  (x5)')
-    expect(chords.Build).toBe('|  G  D/F#  Em  C  |  D  |  %  |  G5  |\n|  N.C.  |  %  |  %  |')
+  })
+
+  it('goes from the coda to the stop as the recording does: 2 bars of drums, 10 of the riff, 5 of the build', () => {
+    // On the recording (2:54 to 3:50) the drums play alone for 2 bars, the
+    // voices come in over them for 10 (the bass on G, guitar and piano with
+    // the G5 from the third bar), the lead voice joins for 3 more bars of G5,
+    // then a chord on every beat walks down to a D held for a bar. The band
+    // stops there and the singer works the crowd in free time: one bar marks it.
+    const chords = chordsIn(STL)
+    expect(chords.Break).toBe('|  N.C.  |  %  |')
+    expect(chords.Build).toBe('|  G5  |  %  |  %  |  D/F#  Em  C  D  |\n|  D  |')
+    expect(chords.Crowd).toBe('|  N.C.  |')
+    const evidence = by(STL).evidence
+    for (const part of ['Break', 'Build', 'Crowd', 'Outro', 'Ending']) expect(evidence?.[part]?.from, part).toBe('Record')
   })
 
   it('places the ending riff as the recording plays it: two chords in the first bar, three in the second', () => {
-    // 4:05 to 4:52, eight times round: G and D/F# share the first bar, Em
+    // 4:05 to 4:53, seven times round: G and D/F# share the first bar, Em
     // takes half of the second and C and D the rest. The intro has the same
-    // chords in the book's rhythm (G D/F# Em in one bar).
-    expect(chordsIn(STL).Outro).toBe('|  G  D/F#  |  Em  .  C  D  |  (x8)\n|  G  |')
+    // chords in the book's rhythm (G D/F# Em in one bar). The seventh time
+    // slows into a held G with a drum roll, and one last hit ends the song.
+    expect(chordsIn(STL).Outro).toBe('|  G  D/F#  |  Em  .  C  D  |  (x7)')
+    expect(chordsIn(STL).Ending).toBe('|  G  |  %  |  %  |  %  |\n|  G  |')
   })
 
   it('plays the solo over a verse and a chorus, then the coda, the riff and the long ending', () => {
     expect(by(STL).form).toEqual([
       'Intro', 'Verse', 'Chorus', 'Turnaround', 'Verse', 'Chorus', 'Chorus end', 'Bridge',
-      'Solo', 'Turnaround', 'Verse', 'Coda', 'Break', 'Riff', 'Build', 'Outro',
+      'Solo', 'Turnaround', 'Verse', 'Coda', 'Break', 'Riff', 'Build', 'Crowd', 'Outro', 'Ending',
     ])
   })
 
-  it('comes to the length of the recording, the 6/8 bars at half length (0:09 to the last G at 5:02)', () => {
-    expect(Math.abs(formBars(STL) - HALF_BARS - recordingBars(STL, 8.6, 301.8))).toBeLessThanOrEqual(2)
+  it('comes to the length of the recording up to the stop, the 6/8 bars at half length (0:08 to 3:50)', () => {
+    // 67 bars of four beats, the bars the drummer's click counts
+    const bars = sectionBars(STL)
+    const toTheStop = formBars(STL) - bars.Crowd - bars.Outro - bars.Ending - HALF_BARS
+    expect(toTheStop).toBe(67)
+    expect(Math.abs(toTheStop - recordingBars(STL, 8.33, 229.67))).toBeLessThanOrEqual(1)
+  })
+
+  it('comes to the length of the recording after the crowd, up to the held G (4:05 to 4:53)', () => {
+    // The Ending is not in time on the recording (it slows, then holds): its
+    // five bars are the steady count of the click, four of the held G and the hit
+    expect(Math.abs(sectionBars(STL).Outro - recordingBars(STL, 244.97, 292.74))).toBeLessThanOrEqual(1)
   })
 
   it('says in the notes which bars are 6/8', () => {

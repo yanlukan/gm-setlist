@@ -78,7 +78,7 @@ export const SONGS: Song[] = [
     songbook: 13,
     artist: 'George Michael',
     key: 'Am',
-    bpm: 103,
+    bpm: 104,
     duration: 327, // recording length, for set timing
     timeSignature: '4/4',
     capo: null,
@@ -303,7 +303,7 @@ export const SONGS: Song[] = [
       'C#m11': '9-x-9-9-7-x',
     },
     shapesFrom: 'Songbook',
-    notes: 'From the songbook (no. 35). The book plays it with a capo on the 4th fret; this chart is at concert pitch. The shapes are the book\'s capo boxes moved to concert pitch: every dot on the 4th fret is where the capo sits, so with a capo there they are the book\'s open shapes (C#m is an Am shape, G# an E shape, B a G shape). Without a capo, barre the 4th fret. The C# box is read from a blurred page (x-4-6-6-6-x). Form: Intro, the verse chords twice with no voice, Verse (twice round), Pre-Chorus, Chorus, Instrumental on the verse chords, back to the Verse, Pre-Chorus, Chorus, then Bridge and Last Chorus. The book starts at the verse; the intro (two bars of C#m, then the verse chords twice) is from the recording. The last C#m11 rings on for a few bars as the record ends. The book starts the chorus on G#m7; on the record it starts on C#m7, the same as its second half. The book marks 86 BPM.',
+    notes: 'From the songbook (no. 35). The book plays it with a capo on the 4th fret; this chart is at concert pitch. The shapes are the book\'s capo boxes moved to concert pitch: every dot on the 4th fret is where the capo sits, so with a capo there they are the book\'s open shapes (C#m is an Am shape, G# an E shape, B a G shape). Without a capo, barre the 4th fret. The C# box is read from a blurred page (x-4-6-6-6-x). Form: Intro, the verse chords twice with no voice, Verse (twice round), Pre-Chorus, Chorus, Instrumental on the verse chords, back to the Verse, Pre-Chorus, Chorus, then Bridge and Last Chorus. The Bridge ends on a bar of C#m, where the voice leads into the Last Chorus. The book starts at the verse; the intro (two bars of C#m, then the verse chords twice) is from the recording. The last C#m11 rings on for a few bars as the record ends. The book starts the chorus on G#m7; on the record it starts on C#m7, the same as its second half. The book marks 86 BPM.',
     form: [
       'Intro', 'Instrumental', 'Instrumental', 'Verse', 'Verse', 'Pre-Chorus', 'Chorus',
       'Instrumental', 'Verse', 'Verse', 'Pre-Chorus', 'Chorus', 'Bridge', 'Last Chorus',
@@ -321,12 +321,12 @@ export const SONGS: Song[] = [
       {
         name: 'Bridge',
         chords:
-          '|  A#m7b5  |  A6/9  |  G#m7  |  C#  |  (x2)\n|  F#m7  |  G#aug  |  C#m7  |\n|  A#m7b5  |  A6  |  G#7  |  F#dim7  |',
+          '|  A#m7b5  |  A6/9  |  G#m7  |  C#  |  (x2)\n|  F#m7  |  G#aug  |  C#m7  |\n|  A#m7b5  |  A6  |  G#7  |  F#dim7  |\n|  C#m  |',
       },
       {
         name: 'Last Chorus',
         chords:
-          '|  C#m  |  C#m7  |  B  |  Amaj7  |\n|  G#m7  |  F#m7  |  G#aug  |  C#m7  |\n|  C#m7  |  %  |  B  |  Amaj7  |\n|  G#m7  |  F#m7  |  G#aug  |  C#m7  |\n|  C#m7  |  %  |  B  |  Amaj7  |\n|  G#m7  |  F#m7  |  G#aug  |  C#m11  |\n|  %  |',
+          '|  C#m7  |  B  |  Amaj7  |  G#m7  |\n|  F#m7  |  G#aug  |  C#m7  |  %  |\n|  C#m7  |  B  |  Amaj7  |  G#m7  |\n|  F#m7  |  G#aug  |  C#m7  |  %  |\n|  C#m7  |  B  |  Amaj7  |  G#m7  |\n|  F#m7  |  G#aug  |  C#m11  |  %  |',
       },
     ],
   },
@@ -336,7 +336,7 @@ export const SONGS: Song[] = [
     shortTitle: 'Diff. Corner',
     artist: 'George Michael',
     key: 'Gb',
-    bpm: 100,
+    bpm: 99,
     duration: 244, // recording length, for set timing
     timeSignature: '4/4',
     capo: null,
@@ -433,7 +433,7 @@ export const SONGS: Song[] = [
     // Played in B, the recording's key (the player at the gig, 2026-11-28); it was shown in A before
     artist: 'Wham!',
     key: 'B',
-    bpm: 118,
+    bpm: 117,
     duration: 268, // recording length, for set timing
     timeSignature: '4/4',
     capo: null,
@@ -448,10 +448,10 @@ export const SONGS: Song[] = [
     },
     shapes: { 'F#m7': 'x-9-11-9-10-9', B: '7-9-9-8-7-7', 'D#m7': 'x-6-8-6-7-6', 'B/D#': 'x-6-9-8-7-7', E: 'x-7-9-9-9-7' },
     shapesFrom: 'Songsterr',
-    notes: 'From a bass transcription of the record (Deon Estus\'s part, transcribed by Tim Fletcher for NoTreble) and two guitar charts that agree with it (Ultimate Guitar version 3, Guvna Guitars). Form: Intro (8 bars of slap bass alone, then the groove), Verse, Chorus, Verse, Chorus, Instrumental, Chorus, Bass solo, Last verse with its longer walk-up, Chorus, Outro to fade. The chorus slides down a semitone at a time into the verse; the verses and the instrumental end on a walk-up to the fourth. The groove is two bars, read from the recording\'s bass, guitar and keys: the second bar moves up to the fourth for its last two beats, and under the bass solo it stays where it is. 118 BPM. The shapes marked Songsterr are the record\'s rhythm guitar as Songsterr\'s transcription plays it, barres between the 6th and 11th frets, in the record\'s key of B, which is the key the band plays it in.',
+    notes: 'From a bass transcription of the record (Deon Estus\'s part, transcribed by Tim Fletcher for NoTreble) and two guitar charts that agree with it (Ultimate Guitar version 3, Guvna Guitars). Form: Intro (8 bars of slap bass alone, then the groove), Verse, Chorus, Verse, Chorus, Instrumental, Chorus, Bass solo, Last verse with its longer walk-up, Chorus, Outro to fade. The chorus slides down a semitone at a time into the verse; the verses and the instrumental end on a walk-up to the fourth. The groove is two bars, read from the recording\'s bass, guitar and keys: the second bar moves up to the fourth for its last two beats, and under the bass solo it stays where it is. 117 BPM. The shapes marked Songsterr are the record\'s rhythm guitar as Songsterr\'s transcription plays it, barres between the 6th and 11th frets, in the record\'s key of B, which is the key the band plays it in.',
     form: ['Intro', 'Intro 2', 'Verse', 'Chorus', 'Verse', 'Chorus', 'Instrumental', 'Chorus', 'Bass solo', 'Last verse', 'Chorus', 'Outro'],
     // Bars from the bass transcription, 114 in all, matching the recording at
-    // 118 after its sound-effects opening. The fade plays the walk-up once more.
+    // 117 after its sound-effects opening. The fade plays the walk-up once more.
     sections: [
       { name: 'Intro', chords: '|  F#m7  |  %  |  %  |  %  |  (x2)' },
       { name: 'Intro 2', chords: '|  F#m7  |  B  E  |  F#m7  |  B  E  |' },
@@ -476,8 +476,8 @@ export const SONGS: Song[] = [
     capo: null,
     chordsFrom: 'Book',
     evidence: {
-      'Build': { from: 'Record' },
-      'Outro': { from: 'Record' },
+      'Break': { from: 'Record' }, 'Build': { from: 'Record' }, 'Crowd': { from: 'Record' },
+      'Outro': { from: 'Record' }, 'Ending': { from: 'Record' },
     },
     shapes: {
       G: '3-2-0-0-0-3', 'D/F#': '2-x-0-2-3-2', Em: '0-2-2-0-0-0', C: 'x-3-2-0-1-0', D: 'x-x-0-2-3-2',
@@ -485,24 +485,26 @@ export const SONGS: Song[] = [
       'G/F#': '2-x-0-0-0-3', F: '1-3-3-2-1-1', Fm: '1-3-3-1-1-1', 'G/D': 'x-x-0-4-3-3', G5: '3-5-5-x-x-x',
     },
     shapesFrom: 'Songbook',
-    notes: "From the songbook (no. 52): gospel 12/8 shuffle, NOT straight 4/4. George Michael sang it in G at the 1992 Freddie Mercury Tribute, a semitone below the Queen original in Ab (checked against the Five Live recording). Four bars are 6/8, half as long as the others: the C/D and the Em in the Turnaround (played twice), the C/D in the Chorus end and the D in the Bridge. The solo goes over a verse and a chorus. Coda: a held C of about 2 bars, cued by the singer, then about 5 bars of voices only (Break), then the G5 riff five times (the book says four). The long ending is from the recording, where the book stops after the riff: the build to a held D and a G5 hit, a stop of about 3 bars, then the intro's chords eight times, placed as the recording plays them there (G and D/F# share the first bar), ending on G. 73 is the dotted-quarter beat, four to the bar; the book marks 76.",
+    notes: "From the songbook (no. 52): gospel 12/8 shuffle, NOT straight 4/4. George Michael sang it in G at the 1992 Freddie Mercury Tribute, a semitone below the Queen original in Ab (checked against the Five Live recording). The Turnaround is three bars, two beats to every chord (the book writes the same chords as four bars, two of them 6/8). Two bars are 6/8, half as long as the others: the C/D in the Chorus end and the D in the Bridge. The solo goes over a verse and a chorus. Coda: a held C of about 2 bars, cued by the singer. Break: 2 bars of drums alone. Riff: 10 bars of voices over the drums, the bass on G from the first bar, guitar and piano joining with the G5 in the third (the book has the riff four times). The long ending is from the recording, where the book stops after the riff. Build: three more bars of the riff with the lead voice, then a chord on every beat (D/F#, Em, C) down to a held D. Crowd: the band stops and the singer works the crowd, in free time. Outro: the intro's chords seven times, placed as the recording plays them there (G and D/F# share the first bar). Ending: a held G of about four bars with a drum roll, then one last hit. 73 is the dotted-quarter beat, four to the bar; the book marks 76.",
     form: [
       'Intro', 'Verse', 'Chorus', 'Turnaround', 'Verse', 'Chorus', 'Chorus end', 'Bridge',
-      'Solo', 'Turnaround', 'Verse', 'Coda', 'Break', 'Riff', 'Build', 'Outro',
+      'Solo', 'Turnaround', 'Verse', 'Coda', 'Break', 'Riff', 'Build', 'Crowd', 'Outro', 'Ending',
     ],
     sections: [
       { name: 'Intro', chords: '|  G  D/F#  Em  .  |  C  D  |' },
       { name: 'Verse', chords: '|  G  D/F#  Em  .  |  G  A  D  .  |\n|  G  D/F#  Em  .  |  A7  D7  |  G  A7  D  .  |' },
       { name: 'Chorus', chords: '|  D  A/C#  D  C  |  G  |  G  D/F#  Em  C  |' },
-      { name: 'Turnaround', chords: '|  C/D  |  G  G/F#  |  Em  |  C  D  |' },
+      { name: 'Turnaround', chords: '|  C/D  G  |  G/F#  Em  |  C  D  |' },
       { name: 'Chorus end', chords: '|  C/D  |  G  |  %  |' },
       { name: 'Bridge', chords: '|  C  |  %  |  F  |  Fm  |\n|  A7  |  %  |  D  |  G/D  |' },
       { name: 'Solo', chords: '|  G  D/F#  Em  .  |  G  A  D  .  |\n|  G  D/F#  Em  .  |  A7  D7  |  G  A7  D  .  |\n|  D  A/C#  D  C  |  G  |  G  D/F#  Em  C  |' },
       { name: 'Coda', chords: '|  D  A/C#  D  C  |  C  |  %  |' },
-      { name: 'Break', chords: '|  N.C.  |  %  |  %  |  %  |  %  |' },
+      { name: 'Break', chords: '|  N.C.  |  %  |' },
       { name: 'Riff', chords: '|  G5  |  %  |  (x5)' },
-      { name: 'Build', chords: '|  G  D/F#  Em  C  |  D  |  %  |  G5  |\n|  N.C.  |  %  |  %  |' },
-      { name: 'Outro', chords: '|  G  D/F#  |  Em  .  C  D  |  (x8)\n|  G  |' },
+      { name: 'Build', chords: '|  G5  |  %  |  %  |  D/F#  Em  C  D  |\n|  D  |' },
+      { name: 'Crowd', chords: '|  N.C.  |' },
+      { name: 'Outro', chords: '|  G  D/F#  |  Em  .  C  D  |  (x7)' },
+      { name: 'Ending', chords: '|  G  |  %  |  %  |  %  |\n|  G  |' },
     ],
   },
   {
@@ -513,7 +515,7 @@ export const SONGS: Song[] = [
     transpose: -2, // band key Cm (confirmed 2026-09-28); chart is at the recording's Dm
     artist: 'George Michael',
     key: 'Dm',
-    bpm: 77,
+    bpm: 76,
     duration: 300, // recording length, for set timing
     timeSignature: '4/4',
     capo: null,
@@ -696,7 +698,7 @@ export const SONGS: Song[] = [
     title: 'Last Christmas',
     artist: 'Wham!',
     key: 'D',
-    bpm: 108,
+    bpm: 107,
     duration: 267, // recording length, for set timing
     timeSignature: '4/4',
     capo: null,

@@ -45,7 +45,7 @@ export const LICKS: Record<string, Lick[]> = {
         "e |--11----12--11--11--|         B |--4----5--4--4--|",
         "    1   3&  4&  |1&                 1   3& 4& |1&",
       ] },
-    { section: "Last Chorus", bar: 1, beat: 3, notes: "C# D# D# C#", kind: "fill", at: "5:39.0", source: "docs/fills/jesus-to-a-child.md",
+    { section: "Last Chorus", bar: 0, beat: 3, notes: "C# D# D# C#", kind: "fill", at: "5:39.0", source: "docs/fills/jesus-to-a-child.md",
       tab: [
         "e |--9----11--11--9--|        lower octave: B |--2--4--4--2--|",
         "     3    4  |1&  2&",

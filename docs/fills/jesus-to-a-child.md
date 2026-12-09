@@ -15,7 +15,7 @@ e |--11----12--11--11--|         B |--4----5--4--4--|
 ```
 D♯ is the sus2 of C♯, E is the minor third the next bar lands on.
 
-**2. Last Chorus bar 2, beat 3, into bar 3 (C♯m7 into B): on the record.** Once (last chorus only), 5:39.0. The voice is out for about 5 beats (5:39.7 to 5:43.3); pad only, no keys.
+**2. Last Chorus bar 1, beat 3, into bar 2 (C♯m7 into B): on the record.** Once (last chorus only), 5:39.0. The voice is out for about 5 beats (5:39.7 to 5:43.3); pad only, no keys.
 The record's guitar answers with C♯ on beat 3 (5:39.0), D♯ on 4 (5:39.7), D♯ again just after the bar line (5:40.4), back to C♯ on 2-and (5:41.1). It then carries on (B, C♯) and keeps answering the voice to about 5:58: that longer line is the record's melody, not a fill, so stop after the first four notes.
 ```
 e |--9----11--11--9--|        lower octave: B |--2--4--4--2--|
@@ -38,7 +38,7 @@ D |-----6--4-|
 - Pre-Chorus bars 7 and 8 (G♯, 1:50.7): the build into the chorus; leave the held chord.
 - Chorus: the voice barely rests; the record's guitar plucks soft chords there, nothing more.
 - Bridge bar 4 (C♯, 5:02.9): only about 2 beats free. On the second pass (5:15.2) the record's guitar plays its own F♯, C♯, E pickup into F♯m7 and the bridge line after it: play that, do not add.
-- Last Chorus bars 4 to 9 and 17 to 19 (5:43 to 5:58, 6:18 to 6:27): the record's guitar plays a longer answering melody; that is a solo-sized part, not a fill.
+- Last Chorus bars 3 to 8 and 16 to 18 (5:43 to 5:58, 6:18 to 6:27): the record's guitar plays a longer answering melody; that is a solo-sized part, not a fill.
 
 ## Verdict
 
