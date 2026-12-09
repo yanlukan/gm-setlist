@@ -86,12 +86,13 @@ describe('where the record starts each lick', () => {
   })
 })
 
-describe("I Can't Make You Love Me's slide fill", () => {
-  // Read on the guitar stems on 2026-12-09 in all four places (bars 6, 33, 41 and 64 of the song), by narrow
-  // bands and by spectrum peaks: the slide lands on G on beat 3, then E+A on the e of 3 (no D there), G on the
-  // and, A+D on the a. In the first three places beat 4 has a short open G that goes straight into A+D, and the
-  // last G falls on the and of 4. The Outro goes up to other notes from beat 4, so its drawing stops before that.
-  const fills = licksOf("I Can't Make You Love Me").filter(l => l.notes.startsWith('E–G'))
+describe("I Can't Make You Love Me's bar-6 fill", () => {
+  // Read on 2026-12-09 on two sets of stems (the show's guitar stems and the player's own single-file guitar
+  // stem) by two sessions, in all four places (bars 6, 33, 41 and 64 of the song). The record plays pairs a
+  // fourth apart around the open C chord: D+G on beat 3 (the open strings, no slide), E+A on the e of 3, G+C on
+  // the and, A+D on the a. In the first three places beat 4 has G+C going straight into A+D, and a last G on
+  // the and of 4. The Outro goes up from beat 4: the open top string over G+C, then D+G on the and of 4 up to A.
+  const fills = licksOf("I Can't Make You Love Me").filter(l => l.section !== 'Chorus')
   type Marked = [mark: string, frets: Record<string, string>]
 
   /** The frets standing under each mark of a tab's count line, in order. */
@@ -103,33 +104,73 @@ describe("I Can't Make You Love Me's slide fill", () => {
       return [[mark, Object.fromEntries(sounding.map(line => [line.charAt(0), line.charAt(column)]))]]
     })
   }
+  const stringLine = (tab: string[], name: string) => tab.find(line => line.startsWith(`${name} |`))!
+  const hint = (tab: string[]) => tab[tab.length - 1].split('|   ')[1]
 
-  const FROM_BEAT_3: Marked[] = [['3', { D: '5' }], ['e', { G: '2', D: '2' }], ['&', { G: '0' }], ['a', { B: '3', G: '2' }]]
+  const FROM_BEAT_3: Marked[] = [
+    ['3', { G: '0', D: '0' }], ['e', { G: '2', D: '2' }], ['&', { B: '1', G: '0' }], ['a', { B: '3', G: '2' }],
+  ]
 
-  it('is on the record four times, named by its first four notes', () => {
+  it('is on the record four times, named by its first four pairs', () => {
     expect(fills.map(l => l.section)).toEqual(['Intro', 'Interlude', 'Verse', 'Outro'])
-    for (const lick of fills) expect(lick.notes, lick.section).toBe('E–G E+A G A+D')
+    for (const lick of fills) expect(lick.notes, lick.section).toBe('D+G E+A G+C A+D')
   })
 
-  it('has a note on every sixteenth of beat 3: the slide lands on G, then E+A, G, A+D', () => {
+  it('has a pair on every sixteenth of beat 3: D+G, E+A, G+C, A+D', () => {
     for (const lick of fills) expect(underTheCount(lick.tab).slice(0, 4), lick.section).toEqual(FROM_BEAT_3)
   })
 
-  it('goes into the A+D on beat 4 from the open G string and ends on G on the and of 4', () => {
+  it('starts on the open D and G strings, with no slide into beat 3', () => {
+    for (const lick of fills) {
+      expect(stringLine(lick.tab, 'D'), lick.section).not.toContain('/')
+      expect(hint(lick.tab), lick.section).toContain('C chord')
+    }
+    for (const lick of fills.slice(0, 3)) expect(hint(lick.tab), lick.section).toContain('open strings, not a slide')
+  })
+
+  it('strikes G+C on beat 4, goes straight into A+D and ends on G on the and of 4', () => {
     for (const lick of fills.slice(0, 3)) {
-      const [count, bString, gString] = lick.tab
-      expect(underTheCount(lick.tab).slice(4), lick.section).toEqual([['4', { G: '0' }], ['.', {}], ['&', { G: '0' }]])
-      // The open G stands under the 4; the A it goes into, with the D over it, comes before the next sixteenth
-      const openG = gString.indexOf('0h2')
-      expect(openG, lick.section).toBe(count.indexOf('4'))
-      expect(bString.charAt(openG + 2), lick.section).toBe('3')
+      expect(underTheCount(lick.tab).slice(4), lick.section).toEqual([['4', { B: '1', G: '0' }], ['.', {}], ['&', { G: '0' }]])
+      // Both strings move up right after the 4, before the next sixteenth
+      const four = lick.tab[0].indexOf('4')
+      expect(stringLine(lick.tab, 'G').slice(four, four + 3), lick.section).toBe('0h2')
+      expect(stringLine(lick.tab, 'B').slice(four, four + 3), lick.section).toBe('1h3')
     }
   })
 
-  it("stops the Outro's drawing at beat 4, where the record goes another way", () => {
-    const outro = fills[3]
-    expect(underTheCount(outro.tab)).toEqual(FROM_BEAT_3)
-    expect(outro.tab[outro.tab.length - 1]).toContain('from beat 4 the record')
+  it("draws the Outro's own ending: the open top string over G+C on 4, then D+G on the and of 4 up to A", () => {
+    const outro = fills[3].tab
+    expect(underTheCount(outro).slice(4)).toEqual([['4', { e: '0', B: '1', G: '0' }], ['.', {}], ['&', { e: '3', B: '3' }]])
+    const andOf4 = outro[0].lastIndexOf('&')
+    expect(stringLine(outro, 'e').slice(andOf4, andOf4 + 3)).toBe('3/5')
+    expect(hint(outro)).toContain('goes up from beat 4')
+  })
+})
+
+describe("Jesus to a Child's last-chorus answer", () => {
+  // Five notes, read by two sessions on 2026-12-09, each on the show's lead guitar stem and on the player's own
+  // guitar stem: C# on the and of 3, D# on 4, D# again on the and of 4, then D# on the and of 1 and C# on the
+  // and of 2 of the next bar. The D# on the and of 4 was missing from the first drawings.
+  const answer = licksOf('Jesus to a Child').find(l => l.section === 'Last Chorus')!
+
+  it('names all five notes', () => {
+    expect(answer.notes).toBe('C# D# D# D# C#')
+  })
+
+  it('draws them in both octaves', () => {
+    const [high, low] = answer.tab[0].split('lower octave:')
+    expect(high.match(/\d+/g)).toEqual(['9', '11', '11', '11', '9'])
+    expect(low.match(/\d+/g)).toEqual(['2', '4', '4', '4', '2'])
+  })
+
+  it('counts them: the and of 3, 4, the and of 4, over the bar line the and of 1, the and of 2', () => {
+    const [drawing, count] = answer.tab
+    expect(count.trim().split(/\s+/)).toEqual(['3&', '4', '4&', '|1&', '2&'])
+    // Each count stands under its fret on the top string
+    const topString = drawing.slice(0, drawing.indexOf('|', 3))
+    const frets = [...topString.matchAll(/\d+/g)].map(m => m.index)
+    const counts = [...count.matchAll(/\d&?/g)].map(m => m.index)
+    expect(counts).toEqual(frets)
   })
 })
 

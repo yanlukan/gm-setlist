@@ -16,10 +16,10 @@ e |--11----12--11--11--|         B |--4----5--4--4--|
 D♯ is the sus2 of C♯, E is the minor third the next bar lands on.
 
 **2. Last Chorus bar 1, the and of 3, into bar 2 (C♯m7 into B): on the record.** Once (last chorus only), 5:39.2. The voice is out for about 5 beats (5:39.7 to 5:43.3); pad only, no keys.
-The record's guitar answers with C♯ on the and of 3 (5:39.2), D♯ on 4 (5:39.5), D♯ again on the and of 1 of bar 2 (5:40.6), back to C♯ on 2-and (5:41.3). Beats and times measured against the show's click on 2026-12-09 (bar 123 of the song starts at 5:37.5); the first reading had the C♯ half a beat early, on beat 3 at 5:39.0. It then carries on (B, C♯) and keeps answering the voice to about 5:58: that longer line is the record's melody, not a fill, so stop after the first four notes.
+The record's guitar answers with five notes: C♯ on the and of 3 (5:39.2), D♯ on 4 (5:39.5), D♯ again on the and of 4 (5:39.9), D♯ once more on the and of 1 of bar 2 (5:40.6), back to C♯ on 2-and (5:41.3). Beats and times measured against the show's click on 2026-12-09 (bar 123 of the song starts at 5:37.5); the first reading had the C♯ half a beat early, on beat 3 at 5:39.0. The D♯ on the and of 4 was missing from the first drawings. It is as loud as the two notes before it and has its own pick attack; two sessions read it that day, each on the show's lead guitar stem and on the player's own guitar stem. A softer D♯ about 0.4 beat after it (near 5:40.2) is not a sixth note: it comes in with no pick attack, and the same soft return follows the note before it, so it is the echo on this guitar. The line then carries on (B, C♯) and keeps answering the voice to about 5:58: that longer line is the record's melody, not a fill, so stop after the first five notes.
 ```
-e |--9----11--11--9--|        lower octave: B |--2--4--4--2--|
-     3&   4  |1&  2&
+e |--9----11--11--11--9--|        lower octave: B |--2--4--4--4--2--|
+     3&   4   4& |1&  2&
 ```
 C♯ and D♯: root and 9th of C♯m7; D♯ is also the third of the B chord it rings into.
 
