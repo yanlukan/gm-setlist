@@ -86,6 +86,53 @@ describe('where the record starts each lick', () => {
   })
 })
 
+describe("I Can't Make You Love Me's slide fill", () => {
+  // Read on the guitar stems on 2026-12-09 in all four places (bars 6, 33, 41 and 64 of the song), by narrow
+  // bands and by spectrum peaks: the slide lands on G on beat 3, then E+A on the e of 3 (no D there), G on the
+  // and, A+D on the a. In the first three places beat 4 has a short open G that goes straight into A+D, and the
+  // last G falls on the and of 4. The Outro goes up to other notes from beat 4, so its drawing stops before that.
+  const fills = licksOf("I Can't Make You Love Me").filter(l => l.notes.startsWith('E–G'))
+  type Marked = [mark: string, frets: Record<string, string>]
+
+  /** The frets standing under each mark of a tab's count line, in order. */
+  const underTheCount = (tab: string[]): Marked[] => {
+    const strings = tab.slice(1).filter(line => /^[eBGDAE] \|/.test(line))
+    return [...tab[0]].flatMap((mark, column): Marked[] => {
+      if (mark === ' ') return []
+      const sounding = strings.filter(line => /\d/.test(line.charAt(column)))
+      return [[mark, Object.fromEntries(sounding.map(line => [line.charAt(0), line.charAt(column)]))]]
+    })
+  }
+
+  const FROM_BEAT_3: Marked[] = [['3', { D: '5' }], ['e', { G: '2', D: '2' }], ['&', { G: '0' }], ['a', { B: '3', G: '2' }]]
+
+  it('is on the record four times, named by its first four notes', () => {
+    expect(fills.map(l => l.section)).toEqual(['Intro', 'Interlude', 'Verse', 'Outro'])
+    for (const lick of fills) expect(lick.notes, lick.section).toBe('E–G E+A G A+D')
+  })
+
+  it('has a note on every sixteenth of beat 3: the slide lands on G, then E+A, G, A+D', () => {
+    for (const lick of fills) expect(underTheCount(lick.tab).slice(0, 4), lick.section).toEqual(FROM_BEAT_3)
+  })
+
+  it('goes into the A+D on beat 4 from the open G string and ends on G on the and of 4', () => {
+    for (const lick of fills.slice(0, 3)) {
+      const [count, bString, gString] = lick.tab
+      expect(underTheCount(lick.tab).slice(4), lick.section).toEqual([['4', { G: '0' }], ['.', {}], ['&', { G: '0' }]])
+      // The open G stands under the 4; the A it goes into, with the D over it, comes before the next sixteenth
+      const openG = gString.indexOf('0h2')
+      expect(openG, lick.section).toBe(count.indexOf('4'))
+      expect(bString.charAt(openG + 2), lick.section).toBe('3')
+    }
+  })
+
+  it("stops the Outro's drawing at beat 4, where the record goes another way", () => {
+    const outro = fills[3]
+    expect(underTheCount(outro.tab)).toEqual(FROM_BEAT_3)
+    expect(outro.tab[outro.tab.length - 1]).toContain('from beat 4 the record')
+  })
+})
+
 describe('licks of a song', () => {
   it('a song without any has none', () => {
     expect(licksOf('Wake Me Up Before You Go-Go')).toEqual([])
