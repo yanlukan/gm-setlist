@@ -25,12 +25,12 @@ describe('lick data', () => {
     }
   })
 
-  it('holds the record fills of the six songs, the three written licks and the Somebody to Love solo', () => {
+  it('holds the record fills of the six songs, the four written licks and the Somebody to Love solo', () => {
     expect(Object.keys(LICKS).sort()).toEqual([
       'Faith', 'Fastlove', 'Father Figure', "I Can't Make You Love Me", 'Jesus to a Child', 'Kissing a Fool', 'Papa Was a Rolling Stone', 'Somebody to Love',
     ])
     const longOnes = Object.values(LICKS).flat().filter(l => l.kind === 'lick').map(l => l.name)
-    expect(longOnes.sort()).toEqual(['Guitar solo', 'Intro melody', 'Keys bit', 'Outro guitar'])
+    expect(longOnes.sort()).toEqual(['Ending guitar', 'Guitar solo', 'Intro melody', 'Keys bit', 'Outro guitar'])
   })
 })
 
@@ -41,6 +41,11 @@ describe('where the record starts each lick', () => {
   // drawn in bars two beats beside the chart's, Faith's solo pickup and Father Figure's outro guitar half a beat off.
   // Kissing a Fool's run starts on the B it is picked from, on the a of 2 (2.71 to 2.74 on the click); the drawings
   // before 5.3.9 began on the C# of beat 3.
+  // The one exception: Kissing a Fool's ending lick lies where the click has nothing to count from. The record's drums
+  // stop keeping time at about 4:12.5 (the last kick, snare and hi-hat), the Outro slows into free time, and the lick
+  // plays over the held Dmaj9, whose D arrives on the record's tracked beats at about 4:22.07 (the song file has it in
+  // its tail). Its start is counted from that 1: the first note is struck 0.32 s later, at beat 1.41 of the bar at the
+  // song's tempo, and is drawn on the and of 1 (docs/licks/kissing-a-fool-ending-lick.md).
   const STARTS: [title: string, section: string, bar: number, when: string | undefined, beat: number][] = [
     ["I Can't Make You Love Me", 'Chorus', 9, undefined, 2.5],
     ["I Can't Make You Love Me", 'Intro', 5, undefined, 3],
@@ -53,6 +58,7 @@ describe('where the record starts each lick', () => {
     ['Kissing a Fool', 'Middle 8', 8, undefined, 2.75],
     ['Kissing a Fool', 'Verse', 8, undefined, 3],
     ['Kissing a Fool', 'Link 2', 0, undefined, 2],
+    ['Kissing a Fool', 'Outro', 6, undefined, 1.5],
     ['Papa Was a Rolling Stone', 'Papa', 2, '2nd time', 1.5],
     ['Papa Was a Rolling Stone', 'Papa', 3, '2nd time', 2],
     ['Papa Was a Rolling Stone', 'Papa', 2, '4th time', 2.5],
@@ -245,6 +251,73 @@ describe("Kissing a Fool's run into the Middle 8 stop", () => {
     const short = run.tab[run.tab.length - 1]
     expect(short).toContain('short version, beat 4')
     expect(played([drawnString(short.slice(short.indexOf('B|')))])).toEqual(['B4', 'C#5', 'D5', 'E5'])
+  })
+})
+
+describe("Kissing a Fool's ending lick", () => {
+  // The last thing on the record (4:22.4 to 4:25.3), over the Dmaj9 the band holds, in free time. The player has had it
+  // since 2026-11-25, as their own tab: D E B D, then A B F# E F# an octave below, a D slid up to a held E that drops
+  // off a semitone, and a very soft low A. Read again on 2026-12-09 on the show's guitar stems and the record's own
+  // file: the pause after the seventh note is real (0.4 s, not evenly spaced as the November text said), and the A the
+  // stems hold between that F# and the E is the voice, so it is not drawn.
+  const lick = licksOf('Kissing a Fool').find(l => l.section === 'Outro')!
+  const strings = lick.tab.filter(line => /^[GDAE] \|/.test(line))
+  /** Where each fret sits on its line, in note order (a bracketed one counts from its figure). */
+  const columns = strings.flatMap(line => [...line.matchAll(/\d+/g)].map(m => m.index!)).sort((a, b) => a - b)
+  /** When each note is struck on the record, in seconds after the first: D E B D, A B F# E F#, D, the E it slides to, the low A. */
+  const RECORD = [0, 0.16, 0.33, 0.52, 0.7, 0.87, 1.03, 1.44, 1.66, 1.91, 2.24, 2.78]
+  const SECONDS_PER_DASH = 0.05
+
+  it('is a named lick in the last bar of the Outro, from the and of 1', () => {
+    expect(lick).toMatchObject({ bar: 6, beat: 1.5, kind: 'lick', name: 'Ending guitar', notes: '', at: '4:22.4' })
+    const outro = SONGS.find(s => s.title === 'Kissing a Fool')!.sections.find(s => s.name === 'Outro')!
+    expect(barsOfSection(outro.chords)).toHaveLength(7)
+  })
+
+  it("plays the player's notes in their order, the low A last", () => {
+    expect(played(strings)).toEqual(['D4', 'E4', 'B3', 'D4', 'A3', 'B3', 'F#3', 'E3', 'F#3', 'D3', 'E3', 'A2'])
+  })
+
+  it('has them where the player has them: D and E up the G string, B and A on the D string, the rest on the A string', () => {
+    expect(strings.map(line => line.charAt(0))).toEqual(['G', 'D', 'A', 'E'])
+    const frets = (line: string) => [...line.matchAll(/\d+/g)].map(m => m[0])
+    expect(strings.map(frets)).toEqual([['7', '9', '7'], ['9', '7', '9'], ['9', '7', '9', '5', '7'], ['5']])
+  })
+
+  it('spaces the notes as the record does, one dash to a twentieth of a second', () => {
+    const struck = columns.map(c => (c - columns[0]) * SECONDS_PER_DASH)
+    struck.forEach((seconds, i) => expect(Math.abs(seconds - RECORD[i]), `note ${i + 1}`).toBeLessThanOrEqual(0.03))
+  })
+
+  it('keeps the pause after the seventh note: the E comes twice as late as the notes round it', () => {
+    const gaps = columns.slice(1).map((c, i) => c - columns[i])
+    const others = gaps.slice(0, 9).filter((_, i) => i !== 6).sort((a, b) => a - b)
+    expect(gaps[6]).toBeGreaterThanOrEqual(2 * others[Math.floor(others.length / 2)])
+  })
+
+  it('slides the D up to the E, holds it and lets it drop off', () => {
+    const a = strings.find(line => line.startsWith('A '))!
+    expect(a).toMatch(/5-+\/7~+\\/)
+  })
+
+  it('keeps the low A in brackets, as soft as it is, and says why', () => {
+    const e = strings.find(line => line.startsWith('E '))!
+    expect(e).toMatch(/\(5\)/)
+    const notes = lick.tab.slice(lick.tab.indexOf(strings[strings.length - 1]) + 1).join('\n')
+    expect(notes).toContain('(5)')
+    expect(notes).toMatch(/piano/)
+  })
+
+  it('names where each group starts on the record, over its first note', () => {
+    const times = lick.tab[0]
+    expect(times.match(/\d:\d\d\.\d/g)).toEqual(['4:22.4', '4:23.1', '4:24.3', '4:25.2'])
+    // D, A, D and the low A: the last label sits over the bracket round its figure
+    expect([times.indexOf('4:22.4'), times.indexOf('4:23.1'), times.indexOf('4:24.3'), times.indexOf('4:25.2')])
+      .toEqual([columns[0], columns[4], columns[9], columns[11] - 1])
+  })
+
+  it('says it is in free time, not counted', () => {
+    expect(lick.tab.join('\n')).toMatch(/free time/)
   })
 })
 

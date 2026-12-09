@@ -58,7 +58,7 @@ e|--------10----|
 - Middle 8 bar 10 (3:45.5): horn stop and band drop before the last verse. Nothing after the run.
 - Bridge and Middle 8 bars 1-8: the voice sings almost through them and the horns are busy.
 - Verse bar 1 rests (0:13.5, 1:59, 3:49) and Outro bar 4 (4:11.6): the record's guitar only comps the chord. Keep it that way.
-- Last bar (Dmaj9, 4:18.8): the horns end the song.
+- Last bar (Dmaj9): the study of 2026-12-01 left it alone ("the horns end the song", with the bar at 4:18.8 from the click). The click's bar is not the record's: the D arrives on the 1 at about 4:22.07 (a crash leads into it at 4:21.6), and the guitar plays an ending lick over it from 4:22.4 to 4:25.3, in free time. The player has had that lick since 2026-11-25 and the app draws it since 5.3.10: see `../licks/kissing-a-fool-ending-lick.md`.
 
 ## Verdict
 The record's guitar is a comping jazz part that already has its three moments (the run into the Middle 8 stop, the top-note move in Verse bar 9, the solo Link 2). Play those and add nothing else.

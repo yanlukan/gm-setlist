@@ -1,4 +1,4 @@
 declare const __BUILD_TIME__: string
 
-export const APP_VERSION = '5.3.9'
+export const APP_VERSION = '5.3.10'
 export const BUILD_TIME: string = __BUILD_TIME__

@@ -14,8 +14,10 @@ export const overlap = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b
  * `bars` are the bars with chords, in the order of their numbers: each one's
  * section, its chords as written and its lines (1, or 2 staggered). `marks` are the unsure
  * marks: each one's rect and whether it runs past the screen; one may not cover a chord.
+ * `licks` are the lick labels (Show licks on): each one's text and where it is, its bar and whether it
+ * runs past the screen; one stays inside its bar.
  */
-export function problems({ chords, sections, bars = [], diagrams = 0, marks = [] }) {
+export function problems({ chords, sections, bars = [], diagrams = 0, marks = [], licks = [] }) {
   const found = sections.map(n => [`section ${n}`, 'runs past its width', 'width'])
   // The chart comes first: until a chord is tapped, chord diagrams show only in Practice's
   // row of shapes under it. `diagrams` counts the ones anywhere else
@@ -62,15 +64,27 @@ export function problems({ chords, sections, bars = [], diagrams = 0, marks = []
     if (m.offScreen) found.push([n, 'unsure mark off the screen', 'mark'])
     for (const c of chords) if (overlap(m.rect, c.text)) found.push([n, `unsure mark covers ${c.name}`])
   })
+  // A lick label that would fit its bar stays inside it, and every label stays on the screen: Practice starts a
+  // label where its beat is and lets that offset give way as far as the bar's right edge needs. One wider than
+  // its bar cannot be helped by an offset: it is a warning, at every size, not a failure
+  licks.forEach(l => {
+    const n = `bar ${l.bar + 1}`
+    if (l.right > l.barRight + 1) {
+      const wide = l.right - l.left > l.barRight - l.barLeft + 1
+      found.push(wide ? [n, `lick "${l.text}" is wider than its bar`, 'wide'] : [n, `lick "${l.text}" runs past its bar`])
+    }
+    if (l.offScreen) found.push([n, `lick "${l.text}" off the screen`, 'width'])
+  })
   return found
 }
 
 /**
  * Splits a page's problems into failures and warnings. On the phone, at the
  * smallest size, a row too wide for the screen is a warning: it cannot fit
- * there at any size. Everything else, and everything at any other size, fails.
+ * there at any size. A lick label wider than its bar is a warning at every size.
+ * Everything else, and everything at any other size, fails.
  */
 export function sortOut(sizeName, chartPx, found) {
-  const warn = ([, , kind]) => sizeName === PHONE && chartPx <= MIN_PX + 0.01 && kind === 'width'
+  const warn = ([, , kind]) => kind === 'wide' || (sizeName === PHONE && chartPx <= MIN_PX + 0.01 && kind === 'width')
   return { failures: found.filter(p => !warn(p)), warnings: found.filter(warn) }
 }

@@ -87,11 +87,12 @@ export function ChartBody({ chart, onChord, picked = null, onUnsure, onLick, sec
           // Where in the bar it starts: beat 3 of 4 is half way along
           const style = { '--lick-at': `${Math.min(Math.max((lick.beat - 1) / beatsPerBar, 0), 0.75) * 100}%` } as CSSProperties
           const text = lick.kind === 'lick' ? (lick.name ? `Lick: ${lick.name}` : 'Lick') : shownNotes(lick, bandKey, chart.shapesKey)
+          // One box for all its words: Practice moves the whole label along its bar (licks.css)
           const body = (
-            <>
+            <span className="lick-text">
               {lick.when && <span className="lick-when">{lick.when} </span>}
               <span className={lick.kind === 'lick' ? 'lick-tag' : 'lick-notes'}>{text}</span>
-            </>
+            </span>
           )
           const label = `${lick.kind === 'lick' ? 'Lick' : 'Fill'} from ${beatName(lick.beat)}${lick.when ? `, ${lick.when}` : ''}: ${text}`
           return onLick ? (

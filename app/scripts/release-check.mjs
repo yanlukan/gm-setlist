@@ -2,17 +2,20 @@
 // in WebKit (iPad Safari's engine) and Chromium, and fails on any chord that is too small,
 // crosses its bar, overlaps another chord, is cut off, is off the screen or is out of playing
 // order in a staggered bar, or drawn differently from a bar of its section with the same chords;
-// and on any section wider than its room. Then it does the same for the player's edited charts,
+// and on any section wider than its room. With Show licks on it opens every song that has licks, at every
+// size on both screens, and fails on any lick label that runs past its bar or off the screen (Practice moves a
+// label along its bar by its beat, and gives way at the bar's right edge). Then it does the same for the player's edited charts,
 // saved as the app saves them (release-saved.mjs), on the 11-inch iPad in WebKit; and the check's
 // own song of unsure bars at every size: an unsure mark may not cover a chord or leave the screen.
-// Usage, from app/: npm run build && npm run check:release
+// Usage, from app/: npm run build && npm run check:release   (just the lick pass: npm run check:release -- --licks)
 // Exit 0 when everything passes; otherwise 1 with one line per problem:
 //   <engine> <size> <screen> <nn> <song> bar <n>: <problem>
 //   <engine> <size> <screen> <nn> <song> section <n>: runs past its width
 //   webkit <size> <screen> saved <song> bar <n>: <problem>
 //   added <file>: skipped, <why>   (a file in src/data/added the app will not open)
 // On the phone, a row that cannot fit even at 20 px (a section too wide, a chord off the screen)
-// is a `phone warning: ...` line instead, and does not fail the check (release-problems.mjs).
+// is a `phone warning: ...` line instead, and does not fail the check (release-problems.mjs); so is,
+// at any size, a lick label wider than its bar (`warning: ...`): no offset can keep it inside.
 // Pictures: release-shots/<engine>/<size>/<screen>/<nn>-<song>.png (saved-<song>.png for the saved
 // charts), and release-shots/changed.txt lists the pictures whose SHA-256 differs from the run
 // before (hashes in release-shots/hashes.json).
@@ -23,7 +26,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, webkit } from 'playwright'
 import { loadAddedSongs } from './added-songs.mjs'
-import { problems, sortOut } from './release-problems.mjs'
+import { PHONE, problems, sortOut } from './release-problems.mjs'
 import { CHECK_MARKS, CHECK_SONG, PUT_SAVED, SAVED } from './release-saved.mjs'
 
 const PORT = 4179
@@ -50,6 +53,10 @@ const SIZES = [
   { name: 'phone-390x844', width: 390, height: 844 },
 ]
 const SCREENS = ['Stage', 'Practice']
+/** The songs with licks (the keys of LICKS in src/data/licks.ts), the ones the lick pass opens. */
+const LICK_SONGS = [...readFileSync(join(APP, 'src', 'data', 'licks.ts'), 'utf8').matchAll(/^ {2}(?:"([^"]+)"|(\w+)): \[$/gm)].map(m => m[1] ?? m[2])
+/** `--licks`: only the lick pass, to try a change to the labels without the 360 pages. */
+const ONLY_LICKS = process.argv.includes('--licks')
 /** The sizes the saved charts are checked at: the 11-inch iPad, upright and on its side. */
 const SAVED_SIZES = ['820x1180', '1180x820']
 
@@ -99,11 +106,27 @@ const READ_CHORDS = () => {
   const sections = grids
     .map((grid, i) => (grid.scrollWidth > grid.clientWidth + 1 ? i + 1 : 0))
     .filter(Boolean)
+  // The lick labels (Show licks on): where each one's text is, in which bar (numbered as the chords' bars are)
+  const licks = [...document.querySelectorAll('.band-chart .bar-lick')].map(lick => {
+    const bar = lick.closest('.bar')
+    const range = document.createRange()
+    range.selectNodeContents(lick)
+    const text = rect(range)
+    return {
+      bar: bar ? bars.indexOf(bar) : -1,
+      text: lick.textContent.trim(),
+      left: text.left,
+      right: text.right,
+      barLeft: bar ? rect(bar).left : 0,
+      barRight: bar ? rect(bar).right : 0,
+      offScreen: !!screen && (text.right > screen.right + 1 || text.left < screen.left - 1),
+    }
+  })
   const chart = document.querySelector('.band-chart')
   // Chord diagrams on the page before anything is tapped: only in Practice's row of shapes
   // under the chart (ShapesRow.tsx), never in front of the chart and never on Stage
   const diagrams = [...document.querySelectorAll('main svg[role="img"]')].filter(d => !d.closest('.practice-screen .shapes-row')).length
-  return { chords, sections, bars: barInfo, diagrams, marks, chartPx: chart ? parseFloat(getComputedStyle(chart).fontSize) : 0 }
+  return { chords, sections, bars: barInfo, diagrams, marks, licks, chartPx: chart ? parseFloat(getComputedStyle(chart).fontSize) : 0 }
 }
 
 
@@ -213,6 +236,14 @@ async function onScreen(page, screen) {
   await page.getByRole('button', { name: `Switch to ${other}` }).waitFor()
 }
 
+/** Turns on Show licks as the player does: More (Practice only), Show licks, the sheet closed again. */
+async function turnOnLicks(page) {
+  await page.getByRole('button', { name: 'More' }).click()
+  await page.getByRole('button', { name: 'Show licks' }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Show licks' }).waitFor({ state: 'detached' })
+}
+
 const hashes = existsSync(join(SHOTS, 'hashes.json')) ? JSON.parse(readFileSync(join(SHOTS, 'hashes.json'), 'utf8')) : {}
 const changed = []
 const lines = ADDED.skipped.map(({ file, reason }) => `added ${file}: skipped, ${reason}`)
@@ -233,7 +264,7 @@ async function check(page, engineName, size, screen, label, shot, marker, markCo
   if (markCount !== undefined && chords.marks.length !== markCount) lines.push(`${engineName} ${label}: ${chords.marks.length} unsure marks drawn, expected ${markCount}`)
   const { failures, warnings: phone } = sortOut(size.name, chords.chartPx, problems(chords))
   for (const [where, text] of failures) lines.push(`${engineName} ${label} ${where}: ${text}`)
-  for (const [where, text] of phone) warnings.push(`phone warning: ${engineName} ${label} ${where}: ${text}`)
+  for (const [where, text] of phone) warnings.push(`${size.name === PHONE ? 'phone ' : ''}warning: ${engineName} ${label} ${where}: ${text}`)
   const file = join(SHOTS, engineName, size.name, screen.toLowerCase(), `${shot}.png`)
   mkdirSync(dirname(file), { recursive: true })
   const picture = await page.screenshot({ fullPage: true })
@@ -266,7 +297,7 @@ const server = await startServer()
 try {
   for (const [engineName, engine] of ENGINES) {
     const browser = await engine.launch()
-    for (const size of SIZES) {
+    for (const size of ONLY_LICKS ? [] : SIZES) {
       for (const screen of SCREENS) {
         const errors = []
         const { context, page } = await openApp(browser, size, screen, errors)
@@ -279,9 +310,27 @@ try {
         await context.close()
       }
     }
+    // The Licks view: with Show licks on, every song that has licks, at every size on both screens. No label
+    // may run past its bar or off the screen, and each song must draw some (else Show licks was not on)
+    for (const size of SIZES) {
+      for (const screen of SCREENS) {
+        const errors = []
+        const { context, page } = await openApp(browser, size, 'Practice', errors)
+        await turnOnLicks(page)
+        await onScreen(page, screen)
+        for (const title of LICK_SONGS) {
+          await openSong(page, title)
+          const label = `${size.name} ${screen.toLowerCase()} licks ${title}`
+          if (!(await page.locator('.band-chart .bar-lick').count())) lines.push(`${engineName} ${label}: no lick labels drawn`)
+          await check(page, engineName, size, screen, label, `licks-${slug(title)}`)
+        }
+        for (const message of errors) lines.push(`${engineName} ${size.name} ${screen.toLowerCase()} licks: page error: ${message}`)
+        await context.close()
+      }
+    }
     // The player's own edited charts, as saved (on the iPad, both ways up, in iPad Safari's engine),
     // and the check's own song with its unsure marks (every size, both engines)
-    for (const size of SIZES) {
+    for (const size of ONLY_LICKS ? [] : SIZES) {
       for (const screen of SCREENS) {
         const errors = []
         const { context, page } = await openApp(browser, size, screen, errors, SAVED)
@@ -307,5 +356,5 @@ mkdirSync(SHOTS, { recursive: true })
 writeFileSync(join(SHOTS, 'hashes.json'), JSON.stringify(hashes, null, 2))
 writeFileSync(join(SHOTS, 'changed.txt'), changed.join('\n') + (changed.length ? '\n' : ''))
 console.log([...lines, ...warnings].join('\n'))
-console.log(`\n${pages} pages checked, ${lines.length} problems, ${warnings.length} phone warnings, ${changed.length} pictures changed`)
+console.log(`\n${pages} pages checked, ${lines.length} problems, ${warnings.length} warnings, ${changed.length} pictures changed`)
 process.exit(lines.length ? 1 : 0)

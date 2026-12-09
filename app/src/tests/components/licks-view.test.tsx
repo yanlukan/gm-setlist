@@ -92,6 +92,31 @@ describe('the Licks view', () => {
     expect(document.querySelector('.lick-tab')!.textContent).toContain('17/19~')
   })
 
+  it("sits Kissing a Fool's ending lick in the last bar of the song, from the and of 1, and opens its tab", () => {
+    show({
+      title: 'Kissing a Fool', artist: 'A', key: 'D', bpm: 78, timeSignature: '4/4', capo: null, notes: '',
+      sections: [{ name: 'Outro', chords: '|  D6  |  B7(b9)  |  B7  A7  |  D6  B9  |\n|  B7  |  A7  |  Dmaj9  |' }],
+    })
+    act(() => useStore.getState().toggleShowLicks())
+    render(<PracticeScreen />)
+    const ending = screen.getByRole('button', { name: /^Lick from the and of 1: Lick: Ending guitar/ })
+    expect(barsOf('Outro')[6].contains(ending)).toBe(true)
+    expect(ending.textContent).toBe('Lick: Ending guitar')
+    fireEvent.click(ending)
+    expect(screen.getByRole('heading', { name: 'Ending guitar' })).toBeTruthy()
+    expect(screen.getByText(/Outro bar 7, the and of 1 · on the record at 4:22.4/)).toBeTruthy()
+    expect(document.querySelector('.lick-tab')!.textContent).toContain('4:22.4')
+  })
+
+  it("keeps a label's words in one box, so Practice can move the whole label along its bar", () => {
+    show()
+    act(() => useStore.getState().toggleShowLicks())
+    render(<PracticeScreen />)
+    const text = document.querySelector('.bar-lick > .lick-text')!
+    expect(text.textContent).toBe('2nd chorus D C# B')
+    expect(text.querySelector('.lick-when')!.textContent).toBe('2nd chorus ')
+  })
+
   it('is remembered', async () => {
     act(() => useStore.getState().toggleShowLicks())
     expect(useStore.getState().showLicks).toBe(true)

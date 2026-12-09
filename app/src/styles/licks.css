@@ -26,9 +26,13 @@ body.light { --lick: #b45309; }
   /* A fill never breaks: its bar is at least as wide as it, as with chords (bands.css) */
   white-space: nowrap;
 }
-/* Practice starts a fill about where its beat is. Stage, packed tight to fit, starts it at the bar
-   line: an offset is no width to the fit and would push the fill into the next bar */
-.practice-screen .bar-lick { padding-left: var(--lick-at, 0%); }
+/* Practice starts a fill about where its beat is: a spacer of that width in front of it, which gives way as far
+   as its bar's right edge needs, so a label never runs out of its bar or off the screen (Faith's fill, in the
+   last bar of a row). Stage, packed tight to fit, starts it at the bar line: an offset is no width to the fit
+   and would push the fill into the next bar */
+.practice-screen .bar-lick { display: flex; }
+.practice-screen .bar-lick::before { content: ''; flex: 0 1 var(--lick-at, 0%); min-width: 0; }
+.practice-screen .lick-text { flex: none; }
 button.bar-lick { cursor: pointer; }
 .lick-when { color: var(--text-muted); font-weight: 600; }
 .lick-tag {
