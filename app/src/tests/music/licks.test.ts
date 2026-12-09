@@ -39,6 +39,8 @@ describe('where the record starts each lick', () => {
   // (the chart's bars) on 2026-12-09. Nine of the nineteen had been written on another beat: I Can't Make You
   // Love Me's five half a beat late, Jesus to a Child's last-chorus answer half a beat early and its intro melody
   // drawn in bars two beats beside the chart's, Faith's solo pickup and Father Figure's outro guitar half a beat off.
+  // Kissing a Fool's run starts on the B it is picked from, on the a of 2 (2.71 to 2.74 on the click); the drawings
+  // before 5.3.9 began on the C# of beat 3.
   const STARTS: [title: string, section: string, bar: number, when: string | undefined, beat: number][] = [
     ["I Can't Make You Love Me", 'Chorus', 9, undefined, 2.5],
     ["I Can't Make You Love Me", 'Intro', 5, undefined, 3],
@@ -48,7 +50,7 @@ describe('where the record starts each lick', () => {
     ['Jesus to a Child', 'Verse', 6, undefined, 1],
     ['Jesus to a Child', 'Last Chorus', 0, undefined, 3.5],
     ['Jesus to a Child', 'Instrumental', 0, '2nd time', 2.5],
-    ['Kissing a Fool', 'Middle 8', 8, undefined, 3],
+    ['Kissing a Fool', 'Middle 8', 8, undefined, 2.75],
     ['Kissing a Fool', 'Verse', 8, undefined, 3],
     ['Kissing a Fool', 'Link 2', 0, undefined, 2],
     ['Papa Was a Rolling Stone', 'Papa', 2, '2nd time', 1.5],
@@ -187,27 +189,62 @@ const played = (lines: string[]) => lines
   .map(({ midi }) => `${NOTE_NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`)
 
 describe("Kissing a Fool's run into the Middle 8 stop", () => {
-  // Ten even notes on the lead guitar stem (bar 73 of the song): B C# D E F# A B C# D E. The B is picked a
-  // sixteenth before beat 3 and the C# and D are slurred from it, with no pick attack of their own; the E is
-  // picked again. The first drawing went from C# straight to E: eight notes, no B and no D.
+  // The run as the player was given it on 2026-11-25, on the strings they asked for ("Higher up the neck"), and as
+  // two more readings found it on 2026-12-09 on another set of stems (bar 73 of the song): ten even notes,
+  // B C# D E F# A B C# D E, from the a of 2; then the E again on the 1 of the stop bar, up to an F# that is held.
+  // The study of 2026-12-01 had dropped the B, the lower D and the held F#, and drew the top on the first string.
   const run = licksOf('Kissing a Fool').find(l => l.section === 'Middle 8')!
   const strings = run.tab.filter(line => /^[eBGD]\|/.test(line))
+  const count = run.tab[0]
+  const frets = (line: string) => [...line.matchAll(/\d+/g)].map(m => m[0])
+  /** The bar line between the run's bar and the stop bar (the first one after the string's name). */
+  const barLine = (line: string) => line.indexOf('|', 2)
 
-  it('has a D between the C# and the E, and the B it starts from', () => {
-    expect(played(strings)).toEqual(['B3', 'C#4', 'D4', 'E4', 'F#4', 'A4', 'B4', 'C#5', 'D5', 'E5'])
+  it('plays the ten notes, then the E again and the F# it goes up to', () => {
+    expect(played(strings)).toEqual(['B3', 'C#4', 'D4', 'E4', 'F#4', 'A4', 'B4', 'C#5', 'D5', 'E5', 'E5', 'F#5'])
   })
 
-  it('picks the B just before beat 3 and hammers the C# and the D from it', () => {
-    expect(strings.find(line => line.startsWith('D|'))).toContain('9h11h12')
-    expect(run.tab[0]).toContain('B picked just before beat 3')
-    // The fill still counts from beat 3, where the C# lands
-    expect(run.beat).toBe(3)
+  it('is drawn where the player has it: three notes on the D string, two on the G, the rest up the B string', () => {
+    expect(strings.map(line => line.charAt(0))).toEqual(['D', 'G', 'B'])
+    expect(strings.map(frets)).toEqual([['9', '11', '12'], ['9', '11'], ['10', '12', '14', '15', '17', '17', '19']])
   })
 
-  it('keeps the short version: B C# D E from beat 4', () => {
+  it('starts on the a of 2, where the B is picked, and is named by its first and last note', () => {
+    expect(run.beat).toBe(2.75)
+    expect(beatName(run.beat)).toBe('the a of 2')
+    expect(run.notes).toBe('run B–F#')
+    expect(run.at).toBe('3:43.7')
+  })
+
+  it('counts the B on the a of 2, the C# on 3, the B above on 4 and the E on the 1 of the stop bar', () => {
+    const [d, , b] = strings
+    expect(count.indexOf('2a')).toBe(d.indexOf('9'))
+    expect(count.indexOf('3')).toBe(d.indexOf('11'))
+    expect(count.indexOf('4')).toBe(b.indexOf('12'))
+    // One bar line, in the same column on every string, and under it in the count line
+    expect(strings.map(barLine)).toEqual([barLine(b), barLine(b), barLine(b)])
+    expect(count.charAt(barLine(b))).toBe('|')
+    expect(count.indexOf('1', barLine(b))).toBe(b.indexOf('17', barLine(b)))
+  })
+
+  it('keeps the ten notes of the run before the bar line and holds the F# after it', () => {
+    const b = strings[2]
+    expect(played(strings.map(line => line.slice(0, barLine(line))))).toHaveLength(10)
+    expect(b.slice(barLine(b))).toMatch(/^\|-17\/19~+-\|$/)
+    expect(strings.slice(0, 2).every(line => /^\|-+\|$/.test(line.slice(barLine(line))))).toBe(true)
+  })
+
+  it('says what the record leaves open and what it shows of the start', () => {
+    const words = run.tab.filter(line => !/^[eBGD]\|/.test(line)).join(' ')
+    expect(words).toContain('slide or a bend')
+    expect(words).toContain('ten even notes')
+    expect(words).toContain('slurred')
+  })
+
+  it('keeps the short version, on the same string: B C# D E from beat 4', () => {
     const short = run.tab[run.tab.length - 1]
     expect(short).toContain('short version, beat 4')
-    expect(played([drawnString(short.slice(short.indexOf('e|')))])).toEqual(['B4', 'C#5', 'D5', 'E5'])
+    expect(played([drawnString(short.slice(short.indexOf('B|')))])).toEqual(['B4', 'C#5', 'D5', 'E5'])
   })
 })
 
@@ -313,5 +350,11 @@ describe('beat names', () => {
   it('reads half beats as a player counts them', () => {
     expect(beatName(3)).toBe('beat 3')
     expect(beatName(2.5)).toBe('the and of 2')
+  })
+
+  it('reads the sixteenths beside them as the e and the a', () => {
+    expect(beatName(1.25)).toBe('the e of 1')
+    expect(beatName(2.75)).toBe('the a of 2')
+    expect(beatName(4.5)).toBe('the and of 4')
   })
 })

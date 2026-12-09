@@ -6,18 +6,28 @@ All notes are in the BAND key (D). Strings and frets are my choice: the audio do
 
 ## Best places
 
-**1. Middle 8 bar 9, beats 3-4, into bar 10 (once, 3:43.9). Run up into the stop: on the record**
-- 2 beats. The voice is out from beat 2-and (stem 25-60 dB down). Piano and horns are quiet on beats 3-4, and the horns come in on bar 10.
-- On the record the guitar plays one run up over A7sus4 to A (chart Bb7sus4 Bb): ten even notes, B, C#, D, E, F#, A, B, C#, D, E, a little faster than sixteenths (a step is about 0.22 beat). The B is picked a sixteenth before beat 3 and is the loudest start of the run. The C# (on beat 3) and the D come out of it with no pick attack of their own, so they are slurred; the E is picked again. The run reaches its top E just before the bar line and plays that E again on beat 1 of bar 10, with an F# right after it. These are A7sus4 tones (A major pentatonic plus the D).
-- Read again on 2026-12-09 by two sessions on the show's lead guitar stem (bar 73 of the song), each with its own tools. Note starts on the show's click (the two readings agree within 0.04 beat; these are their means): B 2.72, C# 2.91, D 3.14, E 3.38, F# 3.60, A 3.81, B 4.06, C# 4.30, D 4.51, E 4.70. The first reading here had eight notes and went from C# straight to E: its "slid into from just below" was the B, and the D was missed. The D is the softest of the ten, between a slurred C# and a picked E. The gap it left gave it away: 0.46 beat from C# to E where every other step is 0.21 to 0.25.
+**1. Middle 8 bar 9, from the a of 2, into bar 10 (once, 3:43.7). Run up into the stop: on the record**
+- About 2¼ beats, then a note held over the stop. The voice is out from beat 2-and (stem 25-60 dB down). Piano and horns are quiet on beats 3-4, and the horns come in on bar 10.
+- On the record the guitar plays one run up over A7sus4 to A (chart Bb7sus4 Bb): ten even notes, B, C#, D, E, F#, A, B, C#, D, E, a little faster than sixteenths (a step is about 0.22 beat, about six notes a second). The B is picked on the a of 2 and is the loudest start of the run; the C# falls about on beat 3 (a little ahead of it), the B an octave up on beat 4. The run reaches its top E just before the bar line. On beat 1 of bar 10 the E is struck again and goes up to F#, passing through F; the F# is held with vibrato for about two beats and fades (1.5 to 1.7 s in the two readings of 2026-12-09). The run's notes are A7sus4 tones (A major pentatonic plus the D).
+- The player has this run since 2026-11-25. They asked for "the guitar lick at 3:43" and were given it from their own guitar stem, on the strings they asked for ("Higher up the neck"). The app draws it there since 5.3.9:
 ```
-D|-9h11h12----------------------------|
-G|----------9--11---------------------|
-B|-----------------10--12-------------|
-e|-------------------------9--10--12--|
+   2a 3                  4               | 1
+D|-9--11--12-----------------------------|-----------|
+G|------------9--11----------------------|-----------|
+B|-------------------10--12--14--15--17--|-17/19~~~~-|
 ```
-- The hammer-ons from the B are my reading of "no pick attack"; a slide up the string would look the same on the stem.
-- Short version (4 notes, suggestion): only the top four, B C# D E, on e|-7--9--10--12-|, starting on beat 4. On the record they are the four sixteenths of beat 4 (4.06, 4.30, 4.51, 4.70).
+- The player's own copy has one 17 with the slide. The record strikes the E twice, at the end of the run and on the 1 of the stop bar (louder there, with its own attack), so the app draws both.
+- Whether the E goes up to the F# by a slide or a bend the audio does not say (17/19 or 17b19): a choice. It takes 0.12 to 0.25 s from the stroke on the 1 (the two readings of 2026-12-09 differ; the reading of 2026-11-25 drew a bend first, then the slide, and measured about a tenth of a second).
+- Three readings agree on the notes: on 2026-11-25 on the player's guitar stem, the D# stem and the record in D; and on 2026-12-09 two sessions, each with its own tools, on the show's 16-stem set (bar 73 of the song). The start was read once more that day on the record's own file in D, which sits on the stems' clock to the sample. Note starts on the show's click (the two readings on the 16-stem set agree within 0.04 beat; these are their means): B 2.72, C# 2.91, D 3.14, E 3.38, F# 3.60, A 3.81, B 4.06, C# 4.30, D 4.51, E 4.70, the E again 5.00, the F# reached between 5.16 and 5.32.
+- The fills study of 2026-12-01 was read without the tab of 2026-11-25. It had eight notes from the C# on beat 3, the top on the first string, and no held F#: it dropped the B, the lower D and the ending. 5.3.8 put the B and the D back; 5.3.9 draws the run as the player has it and starts it on the a of 2.
+- **The start is the one place the player doubted** (their last word on 2026-11-25: "The start"). Two readings on two stem sets, 2026-11-25 and 2026-12-09, agree on B, C#, D. What the bands show there (2026-12-09, per thirty-second of a beat):
+  - Nothing before the B: the guitar stem is silent through the bar before and up to the a of 2.
+  - Three notes, B, C#, D, each softer than the one before (the C# 2 dB under the B, the D 5 dB under the C#: the softest note of the run). The B has a pick attack; the C# and the D have none (slurred: hammer-ons or a slide, the audio does not say which). The E after them is picked again.
+  - The B is not heard only once. It stops as the C# starts; then, from beat 3.0 to 3.14, it sounds again, 6 dB softer and with no pick attack, while the C# fades. Under the D (3.14 to 3.36) a C# sounds too, 2 to 3 dB under the D: two pitches at once (C# 14 cents sharp, D 11 cents sharp, each with an overtone of its own), which one string cannot do. Under the E a D sounds again, 6 dB under the first D. The record's own file in D shows the same levels as the guitar stem, slot for slot: this is on the record. The stem separation did not make it, and it is in the levels themselves, not only in a pitch follower's line.
+  - My reading of that: the guitar's sound carries an echo. B, C# and D each come back once, in order, about a quarter of a beat later (0.2 s) and 6 to 7 dB down. It is a reading, not a proof. Higher in the run the same return shows after the E (9 dB under), the upper C# (4 to 8 dB under, sounding through the D above it) and the E struck on the 1 (5 to 9 dB under, sounding under the held F#); it is weak after the F# and the upper D, and all but missing after the A and the B above it.
+  - That B after the C# is the "quick touch of B" of the reading of 2026-11-25, and the C# under the D is its "note between C# and D" and the D "a third of a semitone flat" of both pitch followers (a pitch follower gives one pitch where two sound). The reading of 2026-11-25 first drew the start as played notes, B C# B C# with a pull-off and a hammer back, and the player answered that the notes were wrong. A pull-off to B would explain the second B, but not the C# under the D.
+  - So the run is drawn straight up, B C# D, as the player has it. Do not draw the second B unless the player asks for it.
+- Short version (4 notes, suggestion): only the top four, B C# D E, on B|-12--14--15--17-|, starting on beat 4, then the same ending. On the record they start at 4.06, 4.30, 4.51 and 4.70.
 
 **2. Verse bar 9, beats 3-4, into the D#dim7 bar (chart Edim7) (both verses: 0:38.9 and 2:23.8). Top-note move in the chord: on the record**
 - 2 beats. The voice is out (stem 20-30 dB down). The piano stem is silent and the horns are silent or very faint.
@@ -53,4 +63,4 @@ e|--------10----|
 ## Verdict
 The record's guitar is a comping jazz part that already has its three moments (the run into the Middle 8 stop, the top-note move in Verse bar 9, the solo Link 2). Play those and add nothing else.
 
-Measured: tuning, stem levels per half beat, the notes of the run (pyin) and the chord tops (CQT). The run was read again on 2026-12-09 on the show's lead guitar stem: narrow bands per thirty-second of a beat with the pick noise beside them, spectrum peaks after each start, and note starts with their pitch. Not checked by ear against the full mix. The credits come from Wikipedia's Faith liner-note list.
+Measured: tuning, stem levels per half beat, the notes of the run (pyin) and the chord tops (CQT). The run was read again on 2026-12-09 on the show's lead guitar stem: narrow bands per thirty-second of a beat with the pick noise beside them, spectrum peaks after each start, and note starts with their pitch. The same day its start and its ending were read once more on that stem and on the record's own file in D (the band-key recording the stems were made from). Not checked by ear against the full mix. The credits come from Wikipedia's Faith liner-note list.

@@ -7,7 +7,7 @@ export interface Lick {
   section: string
   /** The bar in that part, from 0, counted as the chart counts (a repeated line once). */
   bar: number
-  /** The beat it starts on, from 1 (2.5 is the "and" of 2). */
+  /** The beat it starts on, from 1 (2.5 is the "and" of 2, 2.75 its "a"). */
   beat: number
   /** Which time through, when not every time: "2nd time", "last verse". */
   when?: string
@@ -61,7 +61,10 @@ export function shownNotes(lick: Lick, bandKey: string, playedKey: string): stri
   return lick.notes.replace(/[A-G][#b]?/g, note => transposeChord(note, shift, flats))
 }
 
-/** A start beat as a player counts it: "beat 3", or "the and of 2" for 2.5. */
+/** A start beat as a player counts it: "beat 3", "the and of 2" for 2.5, "the e of 2" and "the a of 2" for the sixteenths beside it. */
 export function beatName(beat: number): string {
-  return Number.isInteger(beat) ? `beat ${beat}` : `the and of ${Math.floor(beat)}`
+  if (Number.isInteger(beat)) return `beat ${beat}`
+  const part = beat - Math.floor(beat)
+  const count = part === 0.25 ? 'e' : part === 0.75 ? 'a' : 'and'
+  return `the ${count} of ${Math.floor(beat)}`
 }

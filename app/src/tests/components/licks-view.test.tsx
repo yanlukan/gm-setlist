@@ -16,12 +16,12 @@ const song: Song = {
   ],
 }
 
-function show() {
+function show(one: Song = song) {
   const { setlistData } = useStore.getState()
   const list = setlistData.lists[setlistData.activeId]
   useStore.setState({
-    songs: [song],
-    setlistData: { ...setlistData, lists: { ...setlistData.lists, [setlistData.activeId]: { ...list, songTitles: ['Faith'] } } },
+    songs: [one],
+    setlistData: { ...setlistData, lists: { ...setlistData.lists, [setlistData.activeId]: { ...list, songTitles: [one.title] } } },
   })
   act(() => useStore.getState().goToSong(0))
 }
@@ -75,6 +75,21 @@ describe('the Licks view', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Fill from the and of 3/ }))
     expect(screen.getByRole('heading', { name: 'Fill: E Eb Db' })).toBeTruthy() // the chart reads Db: spelled as the chart
     expect(screen.getByText(/The tab is in the band key, B/)).toBeTruthy()
+  })
+
+  it('names a start on a sixteenth: the run in Kissing a Fool comes in on the a of 2', () => {
+    show({
+      title: 'Kissing a Fool', artist: 'A', key: 'D', bpm: 78, timeSignature: '4/4', capo: null, notes: '',
+      sections: [{ name: 'Middle 8', chords: '|  G  |  %  |  D  |  %  |  G  |  %  |  D  |  %  |  A7sus4  |  A  |' }],
+    })
+    act(() => useStore.getState().toggleShowLicks())
+    render(<PracticeScreen />)
+    const run = screen.getByRole('button', { name: /^Fill from the a of 2: run B–F#/ })
+    expect(barsOf('Middle 8')[8].contains(run)).toBe(true)
+    fireEvent.click(run)
+    expect(screen.getByRole('heading', { name: 'Fill: run B–F#' })).toBeTruthy()
+    expect(screen.getByText(/Middle 8 bar 9, the a of 2/)).toBeTruthy()
+    expect(document.querySelector('.lick-tab')!.textContent).toContain('17/19~')
   })
 
   it('is remembered', async () => {

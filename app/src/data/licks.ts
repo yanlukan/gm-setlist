@@ -102,14 +102,15 @@ export const LICKS: Record<string, Lick[]> = {
       ] },
   ],
   "Kissing a Fool": [
-    { section: "Middle 8", bar: 8, beat: 3, notes: "run C#–E", kind: "fill", at: "3:43.9", source: "docs/fills/kissing-a-fool.md",
+    { section: "Middle 8", bar: 8, beat: 2.75, notes: "run B–F#", kind: "fill", at: "3:43.7", source: "docs/fills/kissing-a-fool.md",
       tab: [
-        "B picked just before beat 3, C# and D hammered from it",
-        "D|-9h11h12----------------------------|",
-        "G|----------9--11---------------------|",
-        "B|-----------------10--12-------------|",
-        "e|-------------------------9--10--12--|",
-        "short version, beat 4: e|-7--9--10--12-|  (B C# D E)",
+        "   2a 3                  4               | 1",
+        "D|-9--11--12-----------------------------|-----------|",
+        "G|------------9--11----------------------|-----------|",
+        "B|-------------------10--12--14--15--17--|-17/19~~~~-|",
+        "ten even notes, a little faster than sixteenths; C# and D slurred from the picked B",
+        "on the 1: E again and up to F#, held (a slide or a bend, the record does not say which)",
+        "short version, beat 4: B|-12--14--15--17-|  (B C# D E), then the same ending",
       ] },
     { section: "Verse", bar: 8, beat: 3, notes: "F# F# A+D", kind: "fill", at: "0:38.9", source: "docs/fills/kissing-a-fool.md",
       tab: [

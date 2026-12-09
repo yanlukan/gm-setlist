@@ -10,7 +10,7 @@ Made 2026-12-01 after the player's father said the guitar parts have no licks be
 |---|---|---|
 | I Can't Make You Love Me | bar 6 beats 3-4 (Intro, Verse 2, Outro; in the Interlude bar 2); Chorus bar 10, the and of 2 | pairs of fourths around the C chord: D+G E+A G+C A+D; four 16ths E F# D A |
 | Jesus to a Child | Verse bar 7 beat 1 → bar 8; last Chorus bar 1, the and of 3, into bar 2 | D# E D#; C# D# D# D# C# |
-| Kissing a Fool | Middle 8 bar 9 beats 3-4; Verse bar 9; Link 2 | run up to the stop; moving top note on D6/9; chord melody |
+| Kissing a Fool | Middle 8 bar 9 from the a of 2, into the stop bar; Verse bar 9; Link 2 | run up to an F# held over the stop; moving top note on D6/9; chord melody |
 | Papa Was a Rolling Stone | Papa bars 7-8 (2:41.9); Papa bar 15 (2:58.2) | wah run in Bb minor pentatonic; Eb F Ab → Bb |
 | Fastlove | Verse bar 1, 4th pass of both verses | F A C E arpeggio (plus the run up in Intro bar 5) |
 | Faith | Chorus bar 4, the and of 3, into the Solo | D C# B pickup |
