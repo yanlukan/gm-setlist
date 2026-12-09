@@ -305,10 +305,19 @@ describe('A Different Corner in bars (songbook, in Gb as the band plays it)', ()
     }
   })
 
-  it('plays the instrumental and the bridge twice round, and the outro round until the fade', () => {
+  it('plays the instrumental, the bridge and the second chorus twice round, and the outro round until the fade', () => {
+    // Every round has the same chords, so the parts are told apart by who
+    // leads (vocal, strings and lead guitar stems, 2026-12-09). The round at
+    // bar 73 is sung to the chorus's melody with the strings still playing:
+    // the second Chorus's second round, the sung round of the book's coda.
+    // The Outro starts at bar 81, the book's "Instrumental to fade": the
+    // strings are gone and the guitar comes back with its second solo. The
+    // chart had named the round at bar 73 Outro, eight bars early.
     expect(by(CORNER).form).toEqual([
-      'Intro', 'Verse', 'Chorus', 'Instrumental', 'Instrumental', 'Bridge', 'Bridge', 'Chorus', 'Outro', 'Outro', 'Outro',
+      'Intro', 'Verse', 'Chorus', 'Instrumental', 'Instrumental', 'Bridge', 'Bridge', 'Chorus', 'Chorus', 'Outro', 'Outro',
     ])
+    expect(formBars(CORNER)).toBe(96)
+    expect(by(CORNER).notes).toMatch(/Chorus twice round/)
   })
 
   it('comes to the length of the recording, up to the last time round as it fades (3:53)', () => {
