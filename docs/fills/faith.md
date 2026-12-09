@@ -4,11 +4,13 @@ Band key B, chart key B (record about +30 cents sharp, read as B), 96 bpm. On th
 
 Voice measured per 16th note on the vocals stem. Strings and frets below are my choice, not read from the record.
 
+**Beat names, 2026-12-09.** Place 1 was laid on the show's click (the chart's bars) that day and starts half a beat earlier than first written here: it is corrected below. The other beats this study names (places 2 and 3 and the list under "Leave alone") have not been re-read against the click.
+
 ## Best places
 
-**1. Chorus bar 4, beat 4, 2nd chorus only, into the Solo (2:18.4). On the record.**
-- About 1 beat. Bass, drums and voice all stop; the record's guitar plays alone.
-- Read from the guitar stem: D (octave pair D4/D5 or a double stop), then C#, landing on B just before the Solo's first beat. b3, 2, 1 of B: a bluesy drop into the tonic.
+**1. Chorus bar 4, the and of 3, 2nd chorus only, into the Solo (2:18.5). On the record.**
+- A beat and a half: three eighth notes. Bass, drums and voice all stop; the record's guitar plays alone.
+- Read from the guitar stem: D (octave pair D4/D5 or a double stop) on the and of 3, a little ahead of it, then C# on beat 4, landing on B on the and of 4, an eighth before the Solo's first beat. b3, 2, 1 of B: a bluesy drop into the tonic. Measured against the click on 2026-12-09 (bar 44 of the song).
 - This is really the head of the solo, so if you play the solo you already own it. If the band skips the solo, keep the 3 notes as the pickup into whatever comes next.
 ```
 e |--------------|

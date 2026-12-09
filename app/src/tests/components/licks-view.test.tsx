@@ -42,7 +42,8 @@ describe('the Licks view', () => {
     show()
     act(() => useStore.getState().toggleShowLicks())
     render(<PracticeScreen />)
-    const fill = screen.getByRole('button', { name: /^Fill from beat 4, 2nd chorus: D C# B/ })
+    // On the record the pickup starts an eighth before beat 4 (measured against the click, 2026-12-09)
+    const fill = screen.getByRole('button', { name: /^Fill from the and of 3, 2nd chorus: D C# B/ })
     expect(barsOf('Chorus')[3].contains(fill)).toBe(true)
     expect(fill.textContent).toBe('2nd chorus D C# B')
     expect(barsOf('Verse')[0].querySelector('.bar-licks')).toBeNull()
@@ -70,7 +71,7 @@ describe('the Licks view', () => {
     show()
     useStore.setState({ showLicks: true, edits: { Faith: { transpose: 2 } } })
     render(<PracticeScreen />)
-    fireEvent.click(screen.getByRole('button', { name: /^Fill from beat 4/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Fill from the and of 3/ }))
     expect(screen.getByRole('heading', { name: 'Fill: E Eb Db' })).toBeTruthy() // the chart reads Db: spelled as the chart
     expect(screen.getByText(/The tab is in the band key, B/)).toBeTruthy()
   })

@@ -34,6 +34,58 @@ describe('lick data', () => {
   })
 })
 
+describe('where the record starts each lick', () => {
+  // Every lick's first note, read from the band-key stems and named by the bar and beat of the show's click
+  // (the chart's bars) on 2026-12-09. Nine of the nineteen had been written on another beat: I Can't Make You
+  // Love Me's five half a beat late, Jesus to a Child's last-chorus answer half a beat early and its intro melody
+  // drawn in bars two beats beside the chart's, Faith's solo pickup and Father Figure's outro guitar half a beat off.
+  const STARTS: [title: string, section: string, bar: number, when: string | undefined, beat: number][] = [
+    ["I Can't Make You Love Me", 'Chorus', 9, undefined, 2.5],
+    ["I Can't Make You Love Me", 'Intro', 5, undefined, 3],
+    ["I Can't Make You Love Me", 'Interlude', 1, undefined, 3],
+    ["I Can't Make You Love Me", 'Verse', 5, '2nd verse', 3],
+    ["I Can't Make You Love Me", 'Outro', 5, undefined, 3],
+    ['Jesus to a Child', 'Verse', 6, undefined, 1],
+    ['Jesus to a Child', 'Last Chorus', 0, undefined, 3.5],
+    ['Jesus to a Child', 'Instrumental', 0, '2nd time', 2.5],
+    ['Kissing a Fool', 'Middle 8', 8, undefined, 3],
+    ['Kissing a Fool', 'Verse', 8, undefined, 3],
+    ['Kissing a Fool', 'Link 2', 0, undefined, 2],
+    ['Papa Was a Rolling Stone', 'Papa', 2, '2nd time', 1.5],
+    ['Papa Was a Rolling Stone', 'Papa', 3, '2nd time', 2],
+    ['Papa Was a Rolling Stone', 'Papa', 2, '4th time', 2.5],
+    ['Papa Was a Rolling Stone', 'Killer', 0, 'at 1:34.7', 1],
+    ['Fastlove', 'Verse', 0, '4th time', 1.5],
+    ['Faith', 'Chorus', 3, '2nd chorus', 3.5],
+    ['Father Figure', 'Verse', 0, 'last verse', 1.5],
+    ['Somebody to Love', 'Solo', 0, undefined, 1],
+  ]
+
+  it('has every lick on the beat its first note falls on', () => {
+    const written = Object.entries(LICKS).flatMap(([title, licks]) => licks.map(l => [title, l.section, l.bar, l.when, l.beat]))
+    expect(written).toEqual(STARTS)
+  })
+
+  it("draws Jesus to a Child's intro melody in the chart's bars", () => {
+    const tab = licksOf('Jesus to a Child').find(l => l.name === 'Intro melody')!.tab
+    const [count, bString, chords] = [tab[1], tab[2], tab[5]]
+    // No pickup bar: the count opens on beat 1, where the bass plays the chord's root
+    expect(count.trimStart().startsWith('1')).toBe(true)
+    // The first note (a fret is written one column before its count mark) falls on the and of 2
+    const firstNote = bString.search(/\d/)
+    expect(count.slice(0, firstNote + 2).replace(/\s/g, '')).toBe('1.&.2.&')
+    // Each chord's name stands under the beat 1 of its bar
+    expect(chords.indexOf('C#madd9')).toBe(count.search(/\d/))
+    expect(chords.indexOf('G#7')).toBe(count.indexOf('|1') + 1)
+  })
+
+  it('gives the place on the record where each changed start was read', () => {
+    const at = (title: string, section: string) => licksOf(title).find(l => l.section === section)!.at
+    expect(at('Jesus to a Child', 'Last Chorus')).toBe('5:39.2')
+    expect(at('Faith', 'Chorus')).toBe('2:18.5')
+  })
+})
+
 describe('licks of a song', () => {
   it('a song without any has none', () => {
     expect(licksOf('Wake Me Up Before You Go-Go')).toEqual([])
