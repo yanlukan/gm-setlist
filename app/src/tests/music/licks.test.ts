@@ -174,6 +174,113 @@ describe("Jesus to a Child's last-chorus answer", () => {
   })
 })
 
+// Four more drawings, compared note by note with the record on 2026-12-09 by two sessions (until then only their
+// start beats had been proven). Each fret is read as the note it sounds, so a test names notes, not fret numbers.
+const OPEN_STRING: Record<string, number> = { E: 40, A: 45, D: 50, G: 55, B: 59, e: 64 }
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+/** One drawn string up to its closing bar line: 'G |-7--6--4---|   D  C#  B …' gives 'G |-7--6--4---|'. */
+const drawnString = (line: string) => line.slice(0, line.indexOf('|', line.indexOf('|') + 1) + 1)
+/** The notes of drawn strings in the order they are played, as names with their octave (middle C is C4). */
+const played = (lines: string[]) => lines
+  .flatMap(line => [...line.matchAll(/\d+/g)].map(m => ({ column: m.index, midi: OPEN_STRING[line.charAt(0)] + Number(m[0]) })))
+  .sort((a, b) => a.column - b.column)
+  .map(({ midi }) => `${NOTE_NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`)
+
+describe("Kissing a Fool's run into the Middle 8 stop", () => {
+  // Ten even notes on the lead guitar stem (bar 73 of the song): B C# D E F# A B C# D E. The B is picked a
+  // sixteenth before beat 3 and the C# and D are slurred from it, with no pick attack of their own; the E is
+  // picked again. The first drawing went from C# straight to E: eight notes, no B and no D.
+  const run = licksOf('Kissing a Fool').find(l => l.section === 'Middle 8')!
+  const strings = run.tab.filter(line => /^[eBGD]\|/.test(line))
+
+  it('has a D between the C# and the E, and the B it starts from', () => {
+    expect(played(strings)).toEqual(['B3', 'C#4', 'D4', 'E4', 'F#4', 'A4', 'B4', 'C#5', 'D5', 'E5'])
+  })
+
+  it('picks the B just before beat 3 and hammers the C# and the D from it', () => {
+    expect(strings.find(line => line.startsWith('D|'))).toContain('9h11h12')
+    expect(run.tab[0]).toContain('B picked just before beat 3')
+    // The fill still counts from beat 3, where the C# lands
+    expect(run.beat).toBe(3)
+  })
+
+  it('keeps the short version: B C# D E from beat 4', () => {
+    const short = run.tab[run.tab.length - 1]
+    expect(short).toContain('short version, beat 4')
+    expect(played([drawnString(short.slice(short.indexOf('e|')))])).toEqual(['B4', 'C#5', 'D5', 'E5'])
+  })
+})
+
+describe("Papa Was a Rolling Stone's fourth-time fill", () => {
+  // Eb and F on the and and the a of 2, Ab on beat 3, and the Bb it lands on arrives on the and of 3 (bar 91 of
+  // the song; the Ab still sounds on the e). The first drawing had the Bb a sixteenth early, under the e, though
+  // the study's own words had it on the and.
+  const [count, aString, dString, names] = licksOf('Papa Was a Rolling Stone').find(l => l.when === '4th time')!.tab
+  const under = (mark: string) => count.indexOf(mark)
+
+  it('counts in sixteenths from the and of 2 to the and of 3', () => {
+    expect(count.trim().split(/\s+/)).toEqual(['2&', 'a', '3', 'e', '3&'])
+  })
+
+  it('lands on the held Bb under the and of 3, with nothing new on the e', () => {
+    expect(dString.slice(under('3&'), under('3&') + 2)).toBe('8~')
+    expect(names.slice(under('3&'), under('3&') + 2)).toBe('Bb')
+    expect(dString.charAt(under('e'))).toBe('-')
+    expect(aString.charAt(under('e'))).toBe('-')
+  })
+
+  it('keeps the three notes before it under their marks: Eb, F, Ab', () => {
+    expect([aString.charAt(under('2&')), aString.charAt(under('a')), dString.charAt(under('3'))]).toEqual(['6', '8', '6'])
+    expect(played([aString, dString])).toEqual(['D#3', 'F3', 'G#3', 'A#3'])
+  })
+})
+
+describe("Faith's pickup into the solo", () => {
+  // D, C#, B sound at D4, C#4, B3 on the rhythm guitar stem (bar 44 of the song), an octave under the first
+  // drawing: each note has its fundamental there and the twelfth above it (A5, G#5, F#5), which a note an octave
+  // higher cannot make. The solo's first note a beat later is that same B3.
+  const [line] = licksOf('Faith').find(l => l.section === 'Chorus')!.tab
+
+  it("draws the record's octave: D4, C#4, B3 on the G string", () => {
+    expect(played([drawnString(line)])).toEqual(['D4', 'C#4', 'B3'])
+    expect(line).toContain("the record's octave")
+  })
+
+  it('offers the octave above as the other place to play it', () => {
+    expect(line).toContain('an octave up: B string 15-14-12')
+  })
+})
+
+describe("Jesus to a Child's verse fill", () => {
+  // D# held from beat 1, E on the and of 3, D# on the and of 4, D# again just over the bar line. The record's own
+  // file and the show's lead stem have that fourth start at 1.16 to 1.19 of the next bar in both verses (bars 34
+  // and 82), nearest the e of 1; nothing starts on the and of 1, where the first drawing had it. Verse 2 plays
+  // the fill in the same octave as verse 1: an octave down only one D# sounds there (a second guitar), never an
+  // E, so the lower octave is offered as an easier place, not as what verse 2 does.
+  const [labels, drawings, counts] = licksOf('Jesus to a Child').find(l => l.section === 'Verse')!.tab
+  const lower = drawings.indexOf('B |')
+
+  it('draws the fill in the record octave and an octave lower', () => {
+    expect(played([drawings.slice(0, lower)])).toEqual(['D#5', 'E5', 'D#5', 'D#5'])
+    expect(played([drawings.slice(lower)])).toEqual(['D#4', 'E4', 'D#4', 'D#4'])
+    expect(labels.indexOf('lower octave')).toBe(lower)
+  })
+
+  it('does not say verse 2 plays it an octave lower', () => {
+    expect(labels).not.toContain('verse 2')
+  })
+
+  it('counts both drawings alike: 1, the and of 3, the and of 4, then the e of 1 over the bar line', () => {
+    for (const [from, to] of [[0, lower], [lower, drawings.length]]) {
+      const frets = [...drawings.slice(from, to).matchAll(/\d+/g)].map(m => m.index)
+      const marks = [...counts.slice(from, to).matchAll(/\|?\d[&e]?/g)]
+      expect(marks.map(m => m[0])).toEqual(['1', '3&', '4&', '|1e'])
+      // Each count stands under its fret (after a bar line, the beat's digit does)
+      expect(marks.map(m => m.index + (m[0].startsWith('|') ? 1 : 0))).toEqual(frets)
+    }
+  })
+})
+
 describe('licks of a song', () => {
   it('a song without any has none', () => {
     expect(licksOf('Wake Me Up Before You Go-Go')).toEqual([])

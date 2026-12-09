@@ -49,7 +49,8 @@ describe('the Licks view', () => {
     expect(barsOf('Verse')[0].querySelector('.bar-licks')).toBeNull()
     fireEvent.click(fill)
     expect(screen.getByRole('heading', { name: 'Fill: D C# B' })).toBeTruthy()
-    expect(document.querySelector('.lick-tab')!.textContent).toContain('-15--14--12')
+    // The sheet shows the tab: the record's octave on the G string (read 2026-12-09)
+    expect(document.querySelector('.lick-tab')!.textContent).toContain('G |-7--6--4---|')
   })
 
   it('Stage: the fill shows but is not a button', () => {

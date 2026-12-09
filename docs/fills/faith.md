@@ -10,11 +10,11 @@ Voice measured per 16th note on the vocals stem. Strings and frets below are my 
 
 **1. Chorus bar 4, the and of 3, 2nd chorus only, into the Solo (2:18.5). On the record.**
 - A beat and a half: three eighth notes. Bass, drums and voice all stop; the record's guitar plays alone.
-- Read from the guitar stem: D (octave pair D4/D5 or a double stop) on the and of 3, a little ahead of it, then C# on beat 4, landing on B on the and of 4, an eighth before the Solo's first beat. b3, 2, 1 of B: a bluesy drop into the tonic. Measured against the click on 2026-12-09 (bar 44 of the song).
+- Read from the guitar stem: D on the and of 3, a little ahead of it, then C# on beat 4, landing on B on the and of 4, an eighth before the Solo's first beat. b3, 2, 1 of B: a bluesy drop into the tonic. Measured against the click on 2026-12-09 (bar 44 of the song).
+- The octave, read that day by two sessions on the show's rhythm guitar stem: the record plays D4, C#4, B3, an octave under the first drawing. Each note has its fundamental there (as loud as its octave for the C# and the B, 3 to 5 dB under it for the D), and above the octave it has the twelfth: A5 over the D, G#5 over the C#, F#5 over the B. A note an octave higher cannot make that fundamental or that twelfth. The solo's first note a beat later is the same B3. Only the D has a clear pick attack; the C# and the B follow without one (my reading: slurred). Whether a second guitar doubles the line an octave up the stems cannot say.
 - This is really the head of the solo, so if you play the solo you already own it. If the band skips the solo, keep the 3 notes as the pickup into whatever comes next.
 ```
-e |--------------|
-B |-15--14--12---|   D  C#  B   (or one octave down: G string 7-6-4)
+G |-7--6--4---|   D  C#  B   (the record's octave; an octave up: B string 15-14-12)
 ```
 
 **2. Verse bar 1, beats 2½-3½ (first play 0:39.8; again 0:50.0 and 1:30.0). Suggestion.**

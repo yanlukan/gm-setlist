@@ -47,9 +47,9 @@ export const LICKS: Record<string, Lick[]> = {
   "Jesus to a Child": [
     { section: "Verse", bar: 6, beat: 1, notes: "D# E D#", kind: "fill", at: "1:28.6", source: "docs/fills/jesus-to-a-child.md",
       tab: [
-        "record octave                    lower octave (as in verse 2)",
-        "e |--11----12--11--11--|         B |--4----5--4--4--|",
-        "    1   3&  4&  |1&                 1   3& 4& |1&",
+        "record octave                    lower octave",
+        "e |--11----12--11--11--|         B |--4-----5---4---4--|",
+        "     1     3&  4& |1e                 1     3&  4& |1e",
       ] },
     { section: "Last Chorus", bar: 0, beat: 3.5, notes: "C# D# D# D# C#", kind: "fill", at: "5:39.2", source: "docs/fills/jesus-to-a-child.md",
       tab: [
@@ -104,10 +104,11 @@ export const LICKS: Record<string, Lick[]> = {
   "Kissing a Fool": [
     { section: "Middle 8", bar: 8, beat: 3, notes: "run C#–E", kind: "fill", at: "3:43.9", source: "docs/fills/kissing-a-fool.md",
       tab: [
-        "D|-11--------------------|",
-        "G|-----9--11-------------|",
-        "B|-----------10--12------|",
-        "e|------------------9--10--12|",
+        "B picked just before beat 3, C# and D hammered from it",
+        "D|-9h11h12----------------------------|",
+        "G|----------9--11---------------------|",
+        "B|-----------------10--12-------------|",
+        "e|-------------------------9--10--12--|",
         "short version, beat 4: e|-7--9--10--12-|  (B C# D E)",
       ] },
     { section: "Verse", bar: 8, beat: 3, notes: "F# F# A+D", kind: "fill", at: "0:38.9", source: "docs/fills/kissing-a-fool.md",
@@ -142,8 +143,8 @@ export const LICKS: Record<string, Lick[]> = {
       tab: [
         "     2&  a   3   e   3&",
         "A |--6---8-----------------|",
-        "D |-----------6---8~-------|",
-        "     Eb  F   Ab  Bb",
+        "D |----------6-------8~----|",
+        "     Eb  F   Ab      Bb",
       ] },
     { section: "Killer", bar: 0, beat: 1, when: "at 1:34.7", notes: "", kind: "lick", name: "Keys bit", at: "1:34.7", source: "docs/licks/papa-was-a-rolling-stone-keys-bit.md",
       tab: [
@@ -174,7 +175,7 @@ export const LICKS: Record<string, Lick[]> = {
   "Faith": [
     { section: "Chorus", bar: 3, beat: 3.5, when: "2nd chorus", notes: "D C# B", kind: "fill", at: "2:18.5", source: "docs/fills/faith.md",
       tab: [
-        "B |-15--14--12---|   D  C#  B   (or one octave down: G string 7-6-4)",
+        "G |-7--6--4---|   D  C#  B   (the record's octave; an octave up: B string 15-14-12)",
       ] },
   ],
   "Father Figure": [

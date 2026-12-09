@@ -15,15 +15,17 @@ B |----------------------------|-----------9--6--------------9--6|
 G |----------------------------|-----------------8--7\6----------|
        Bb                  C/Db       Bb  Ab F  Eb D\Db     Ab F
 ```
+The ornament on beat 3 of bar 8, read again on 2026-12-09 (bar 84 of the song): the pitch glides from the Eb through D down to Db and arrives just after the beat (3.05), as drawn. A soft, short Eb to D follows around the and of 3, 10 dB under the Db; it is not drawn.
 
 **2. Papa bar 15 (4th time round, its bar 3), beats 2& to 3&. Once. 2:58.2. On the record.**
-The voice is out from beat 1& to beat 4 (about 2.5 beats); keys and horns silent. The record's guitar plays a quick rising run in sixteenths, Eb, F, (a passing Gb, not certain), Ab, landing on Bb on beat 3& and holding it. Bb minor pentatonic, landing on the root.
+The voice is out from beat 1& to beat 4 (about 2.5 beats); keys and horns silent. The record's guitar plays a quick rising run in sixteenths, Eb, F, Ab, landing on Bb on beat 3& and holding it. Bb minor pentatonic, landing on the root.
 ```
      2&  a   3   e   3&
 A |--6---8-----------------|
-D |-----------6---8~-------|
-     Eb  F   Ab  Bb
+D |----------6-------8~----|
+     Eb  F   Ab      Bb
 ```
+Read again on 2026-12-09 by two sessions on the show's lead guitar stem (bar 91 of the song). Note starts on the show's click: Eb 2.45 to 2.50, F 2.71 to 2.78, Ab 2.92 to 3.00, Bb 3.42 to 3.47. The Ab sounds on through the e of 3 and the Bb comes out of it on the and, as the sentence above always said; the first drawing had the 8~ a sixteenth early, under the e. The Bb is struck again just before beat 4. The passing Gb the first reading suspected is not on the stem: the F goes straight to the Ab.
 
 **3. Killer verse bars 5 and 7 (also bar 13, after the band hits) and Killer verse 2 bars 3 and 5, beats 3-4. 0:21.5 first, then 0:25.4, 0:37.2, 1:08.7, 1:12.6. Suggestion.**
 The voice stops after beat 2 and comes back on the "and" of the next bar's beat 1, so about 2 beats free. Keys and horns are silent on the record and so is the guitar; only bass and drums play the riff (bass Gb, Ab, Gb, Eb under these beats). My idea: one double-stop slide that lands with the bass on Eb, Db/F on beat 4 sliding up to Eb/Gb on 4& (Ebm sound, notes of Bb minor). Keep it small and dry so the riff stays the hook; play it on two or three of the five passes, not all.
