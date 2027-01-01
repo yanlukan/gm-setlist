@@ -99,7 +99,10 @@ export function ChordFinder({ chord, songChords = [], capo = 0, onPick, onClose 
   const addOwnShape = useStore(s => s.addOwnShape)
   const removeOwnShape = useStore(s => s.removeOwnShape)
 
-  const name = normalizeChordName(typed)
+  // A chord of the song keeps the song's spelling: Bb7(b9) made Bb7b9 was another
+  // chord to the chart, and the shape picked never reached the ones on it
+  const asWritten = typed.trim()
+  const name = songChords.includes(asWritten) && chordNotes(asWritten) ? asWritten : normalizeChordName(typed)
   const suggestions = typed.trim() === '' ? [] : chordSuggestions(typed, songChords)
   const offer = suggestions.filter(s => !(suggestions.length === 1 && s === name))
   const notes = name ? chordNotes(name) : null

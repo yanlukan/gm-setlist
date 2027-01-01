@@ -132,4 +132,12 @@ describe('the chord finder', { timeout: 20_000 }, () => {
     expect(own().Em11).toEqual(['x-x-2-4-3-5'])
     expect(onPick).toHaveBeenCalledWith('Em11', 'x-x-2-4-3-5')
   })
+
+  it('keeps a chord as the song spells it: Bb7(b9) is not turned into Bb7b9', () => {
+    const onPick = vi.fn()
+    render(<ChordFinder chord="Bb7(b9)" songChords={['Eb', 'Bb7(b9)']} onPick={onPick} onClose={() => {}} />)
+    expect(screen.getByRole('heading', { name: 'Bb7(b9)' })).toBeInTheDocument()
+    fireEvent.click(within(shapes('Bb7(b9)')).getAllByRole('button', { name: /^Bb7\(b9\) at / })[0])
+    expect(onPick).toHaveBeenCalledWith('Bb7(b9)', 0)
+  })
 })
