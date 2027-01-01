@@ -146,6 +146,16 @@ export function ChartEditor({
     flushSync(() => { (document.activeElement as HTMLElement | null)?.blur() })
     return drawn.current
   }
+  // A part's name waits until its box is left, and any tap elsewhere leaves it,
+  // also Reset above the chart: it was written over the original chart after that
+  useEffect(() => {
+    const onTap = (e: MouseEvent) => {
+      const box = document.activeElement
+      if (box?.classList.contains('ce-name') && e.target !== box) settle()
+    }
+    document.addEventListener('click', onTap, true)
+    return () => document.removeEventListener('click', onTap, true)
+  }, [])
 
   /** Keep the chart and its order as they are now, so Undo can bring them back. */
   const remember = () => {

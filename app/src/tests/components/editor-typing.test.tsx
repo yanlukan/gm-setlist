@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { SongSheet } from '../../components/song/SongSheet'
+import { EditBar } from '../../components/edit/EditBar'
 import { useStore } from '../../store/use-store'
 import { startOn } from '../start-on'
 
@@ -128,6 +129,28 @@ describe('a part renamed', () => {
     act(() => useStore.getState().toggleEditMode())
     expect(stored().map(s => s.name)).toEqual(['Verse', 'Chorus', 'Last verse'])
     expect(order()).toEqual(['Verse', 'Chorus', 'Last verse', 'Chorus'])
+  })
+
+  it('is not written over the original chart after Reset', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    render(<><EditBar song={T} /><SongSheet /></>)
+    act(() => nameBox(1).focus())
+    typeIn(nameBox(1), 'Verse A')
+    wait(1000)
+    fireEvent.click(button('Reset'))
+    act(() => (document.activeElement as HTMLElement).blur())
+    expect(useStore.getState().edits[T]?.sections).toBeUndefined()
+  })
+
+  it('is saved by a tap on a chord key, with the chord', () => {
+    render(<SongSheet />)
+    act(() => nameBox(1).focus())
+    typeIn(nameBox(1), 'Verse A')
+    fireEvent.click(screen.getAllByRole('button', { name: 'E' }).at(-1)!)
+    expect(stored()[0].name).toBe('Verse A')
+    expect(stored().map(s => s.chords)).not.toEqual(CHART.map(s => s.chords))
+    wait(500)
+    expect(stored()[0].name).toBe('Verse A')
   })
 
   it('leaves the text box of a part open', () => {
