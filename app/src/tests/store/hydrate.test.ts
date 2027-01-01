@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { useStore, whenSaved } from '../../store/use-store'
 import {
   db, resetDb, saveCustomSongs, saveSetlistData, getSetlistData, listSnapshots,
   getCustomSongs, getSongEdits, getSetting, saveSetting,
 } from '../../store/persistence'
 import { restoreSnapshot } from '../../store/restore-point'
-import { DEFAULT_SONGS } from '../../data/library'
+import { builtInBeside, DEFAULT_SONGS } from '../../data/library'
 import type { SetlistData } from '../../types'
 import { CRYER_SETLIST, REHEARSAL_SETLIST, GIG_SETLIST_2026 as G } from '../../data/songs'
 
@@ -299,14 +299,18 @@ describe('deleting your own song', () => {
   })
 })
 
-describe("the player's own song and a built-in one with the same title", () => {
-  // It cannot be made in the app, which refuses a title it has: a release can bring one
-  const mine = { ...DEFAULT_SONGS[0], sections: [{ name: 'Mine', chords: '|  G  |  D  |' }], notes: 'My own' }
+describe("the player's own song and one of the same title that a later release brings", () => {
+  // It cannot be made in the app, which refuses a title it has
+  const brought = { ...DEFAULT_SONGS[0], title: 'Brought later' }
+  const mine = { ...brought, sections: [{ name: 'Mine', chords: '|  G  |  D  |' }], notes: 'My own' }
 
   beforeEach(async () => {
+    DEFAULT_SONGS.push(brought)
     await saveCustomSongs([mine])
     await useStore.getState().hydrate()
+    useStore.getState().addSongToSetlist('default', mine.title)
   })
+  afterEach(() => { DEFAULT_SONGS.pop() })
 
   it('the one the player made is shown, and only that one', () => {
     const { allSongs, getEditedSections } = useStore.getState()
@@ -316,7 +320,7 @@ describe("the player's own song and a built-in one with the same title", () => {
 
   it('the built-in one is there once the player deletes theirs', () => {
     useStore.getState().deleteCustomSong(mine.title)
-    expect(useStore.getState().allSongs().filter(s => s.title === mine.title)).toEqual([DEFAULT_SONGS[0]])
+    expect(useStore.getState().allSongs().filter(s => s.title === mine.title)).toEqual([brought])
   })
 
   it('and it takes the other one\'s place in every setlist', () => {
@@ -325,6 +329,34 @@ describe("the player's own song and a built-in one with the same title", () => {
     expect(before.flat()).toContain(mine.title)
     useStore.getState().deleteCustomSong(mine.title)
     expect(inLists()).toEqual(before)
+  })
+})
+
+describe("the player's own song and one of the same title that the app already had", () => {
+  // Until 5.4.0 the built-in chart was the one on screen, and the tempo and key set since are for it
+  const title = 'Papa Was a Rolling Stone'
+  const builtIn = DEFAULT_SONGS.find(s => s.title === title)!
+  const old = { ...builtIn, key: 'Am', sections: [{ name: 'Old', chords: '|  Am  |' }] }
+
+  beforeEach(async () => {
+    await saveCustomSongs([old])
+    await useStore.getState().hydrate()
+    useStore.getState().saveBpm(title, 99)
+  })
+
+  it('the built-in chart stays: an update must not swap the chart of a song in the set', () => {
+    expect(useStore.getState().getEditedSections(title)).toEqual(builtIn.sections)
+    for (const shipped of G) expect(builtInBeside([{ ...old, title: shipped }]).map(s => s.title)).toContain(shipped)
+  })
+
+  it('deleting the old one takes nothing from it: not its place in the lists, not its tempo', async () => {
+    const before = useStore.getState().setlistData.lists
+    useStore.getState().deleteCustomSong(title)
+    expect(useStore.getState().setlistData.lists).toEqual(before)
+    expect(useStore.getState().customSongs).toEqual([])
+    await whenSaved()
+    expect(useStore.getState().edits[title]?.bpm).toBe(99)
+    expect((await getSongEdits(title))?.bpm).toBe(99)
   })
 })
 

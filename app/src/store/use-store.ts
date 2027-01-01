@@ -625,6 +625,7 @@ export const useStore = create<StoreState>((set, get) => ({
     if (!get().customSongs.some(song => song.title === title)) return // built-in songs stay
     const previous = get().setlistData
     const builtIn = DEFAULT_SONGS.some(song => song.title === title) // it takes the other one's place in the lists
+    const wasShown = get().songs.some(song => song.title === title) // the built-in one all along: the edits are its own
     set(state => {
       const lists = Object.fromEntries(
         Object.entries(state.setlistData.lists).map(([id, list]) => [
@@ -638,7 +639,7 @@ export const useStore = create<StoreState>((set, get) => ({
         customSongs,
         songs: builtInBeside(customSongs),
         setlistData: { ...state.setlistData, lists },
-        edits: otherEdits,
+        edits: wasShown ? state.edits : otherEdits,
         extra: state.extra?.title === title ? null : state.extra,
       })
     })
@@ -646,7 +647,7 @@ export const useStore = create<StoreState>((set, get) => ({
     persistAfterSnapshot(previous, `delete song ${title}`, async () => {
       await saveSetlistData(setlistData)
       await saveCustomSongs(customSongs)
-      await deleteSongEdits(title)
+      if (!wasShown) await deleteSongEdits(title)
     })
     savePlaces(get().places, !readOnly)
   },
