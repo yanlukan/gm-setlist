@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
 // @ts-expect-error -- the project has no Node types; the tests only ever run under Node
 import { readFileSync, readdirSync } from 'node:fs'
+import { contrast, LIMIT } from '../contrast'
 
 // What can be read on which ground, worked out from the stylesheets themselves (jsdom loads none).
 // Measured 2027-01-01: on the light theme the cue line was 1.53:1 and "Saved" 1.74:1, and the small
-// grey text of dark Practice 3.56:1. 4.5:1 is the limit for text that has to be read at a glance.
-const LIMIT = 4.5
+// grey text of dark Practice 3.56:1.
 const css = (name: string): string => readFileSync(`src/styles/${name}`, 'utf8')
 const theme = css('theme.css')
 
@@ -20,17 +20,6 @@ function colours(selector: string): Record<string, string> {
 const DARK = colours(':root')
 const LIGHT = { ...DARK, ...colours('body.light') }
 const STAGE = colours('body.stage')
-
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5]
-    .map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-    .map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-function contrast(a: string, b: string): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (light + 0.05) / (dark + 0.05)
-}
 
 /** The declarations of the first rule whose selector list holds `selector`. */
 function rule(file: string, selector: string): string {

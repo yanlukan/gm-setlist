@@ -51,7 +51,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
       return (
         <div style={{ padding: 24, color: '#fff', background: '#1a1a1a', minHeight: '100vh' }}>
           <h1 style={{ fontSize: 20, marginBottom: 12 }}>PlayBook v{APP_VERSION}</h1>
-          <p style={{ color: 'var(--danger)', marginBottom: 8 }}>Something went wrong:</p>
+          <p style={{ color: '#f87171', marginBottom: 8 }}>Something went wrong:</p>
           <pre style={{ fontSize: 12, color: '#888', whiteSpace: 'pre-wrap' }}>
             {this.state.error.message}
           </pre>
@@ -59,7 +59,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
             Your setlists are still saved. Reload first. If this screen comes back, go back to a restore point.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}>
-            <button onClick={() => location.reload()} style={{ ...btn, background: '#4a9eff' }}>
+            <button onClick={() => location.reload()} style={{ ...btn, background: '#4a9eff', color: '#1a1a1a' }}>
               Reload
             </button>
             <button onClick={this.saveBackup} style={{ ...btn, background: '#3f3f46' }}>
@@ -77,7 +77,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
             style={{
               marginTop: 28, padding: '6px 10px', fontSize: 12,
               background: 'transparent', border: '1px solid #7f1d1d',
-              borderRadius: 6, color: '#b91c1c', cursor: 'pointer',
+              borderRadius: 6, color: '#f87171', cursor: 'pointer',
             }}
           >
             Erase all data
