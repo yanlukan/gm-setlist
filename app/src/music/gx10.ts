@@ -49,3 +49,10 @@ export function ctl1Tags(title: string | undefined): ReadonlyMap<string, string>
   const name = sound.ctl1.name
   return new Map(sound.changes.map(c => [c.section, c.ctl1 === 'on' ? `CTL1 ON · ${name}` : 'CTL1 OFF']))
 }
+
+/** The CTL1 tags whose part is no longer in the chart (renamed or deleted), in words for the editor. */
+export function lostCtl1Tags(title: string | undefined, sections: readonly { name: string }[]): string[] {
+  return Array.from(ctl1Tags(title))
+    .filter(([part]) => !sections.some(s => s.name === part))
+    .map(([part, tag]) => `${tag} was on ${part}, which is no longer in the chart`)
+}

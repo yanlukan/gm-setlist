@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { AutoSaveText, type AutoSaveHandle } from '../shared/AutoSaveText'
 import { ChordKeyboard } from './ChordKeyboard'
 import { TypeKeys } from './TypeKeys'
@@ -47,6 +48,8 @@ interface Props {
   /** The capo on for this song, so chords are heard at the pitch they sound. */
   capo?: number
   notes: string
+  /** The CTL1 tags that are gone from the chart with the name of their part, in words. */
+  lostTags?: string[]
   /** One section's chords, as shown on screen. */
   onChords: (index: number, text: string) => void
   /** The whole chart at the song's own pitch: moves, renames, copies, adds and deletes. */
@@ -58,10 +61,18 @@ interface Props {
   onShape: (chord: string, pick: number | string) => void
 }
 
-/** "Verse" is copied as "Verse 2", "Bridge 2" as "Bridge 3". */
-function copyName(name: string): string {
-  const numbered = name.match(/^(.*?)(\d+)$/)
-  return numbered ? `${numbered[1]}${Number(numbered[2]) + 1}` : `${name} 2`
+/**
+ * A name no other part has: "Verse" is copied as "Verse 2", "Bridge 2" as
+ * "Bridge 3", and on past any that is taken. The song order goes by name, so
+ * a second "Verse 2" would take the steps of the first.
+ */
+function freeName(name: string, sections: Section[]): string {
+  let free = name
+  while (sections.some(s => s.name === free)) {
+    const numbered = free.match(/^(.*?)(\d+)$/)
+    free = numbered ? `${numbered[1]}${Number(numbered[2]) + 1}` : `${free} 2`
+  }
+  return free
 }
 
 /**
@@ -72,7 +83,7 @@ function copyName(name: string): string {
  * the cursor. Every change is saved at once and can be undone.
  */
 export function ChartEditor({
-  title, heading, banners, sections, displaySections, form, songKey, capo = 0, notes, onChords, onSections, onNotes, onForm,
+  title, heading, banners, sections, displaySections, form, songKey, capo = 0, notes, lostTags = [], onChords, onSections, onNotes, onForm,
   onShape,
 }: Props) {
   const [cursor, setCursor] = useState<Cursor | null>(null)
@@ -122,9 +133,25 @@ export function ChartEditor({
   // never dead
   const at = cursor && displaySections[cursor.section] ? cursor : endOf(touched ?? 0)
 
+  /** The chart as last drawn, for a tap that first saves what is still being typed. */
+  const drawn = useRef({ sections, form, history })
+  drawn.current = { sections, form, history }
+  /**
+   * Save what is still being typed, and give the chart with it in. A tap on a
+   * button does not always take the focus out of a box on the iPad. A box
+   * left with the focus kept its old text when a part moved, and wrote it
+   * over the part that took its place.
+   */
+  const settle = () => {
+    flushSync(() => { (document.activeElement as HTMLElement | null)?.blur() })
+    return drawn.current
+  }
+
   /** Keep the chart and its order as they are now, so Undo can bring them back. */
-  const remember = () =>
+  const remember = () => {
+    const { sections, form } = drawn.current
     setHistory(h => ({ past: [...h.past.slice(-(MAX_UNDO - 1)), { sections, form }], future: [] }))
+  }
 
   const changeChords = (i: number, produce: (lines: ChordLines) => Edited) => {
     const shown = linesOf(i)
@@ -175,7 +202,7 @@ export function ChartEditor({
     setCursor({ kind: 'caret', section, line, pos })
 
   // Changes to the chart as a whole. The song order follows a rename or a delete.
-  const restructure = (next: Section[], nextForm: string[] = form) => {
+  const restructure = (next: Section[], nextForm: string[]) => {
     remember()
     setDrafts({})
     setCursor(null)
@@ -183,18 +210,33 @@ export function ChartEditor({
     onSections(next)
     onForm(nextForm)
   }
+  // The text box is open on a part by its place: it closes before the parts change places
+  const closeTyping = () => {
+    setTyping(null)
+    setTyped(null)
+  }
   const move = (i: number, dir: -1 | 1) => {
+    const { sections, form } = settle()
     const target = i + dir
     if (target < 0 || target >= sections.length) return
     const next = [...sections]
     ;[next[i], next[target]] = [next[target], next[i]]
-    restructure(next)
+    closeTyping()
+    restructure(next, form)
   }
-  const copy = (i: number) =>
-    restructure([...sections.slice(0, i + 1), { ...sections[i], name: copyName(sections[i].name) }, ...sections.slice(i + 1)])
+  const copy = (i: number) => {
+    const { sections, form } = settle()
+    closeTyping()
+    restructure(
+      [...sections.slice(0, i + 1), { ...sections[i], name: freeName(sections[i].name, sections) }, ...sections.slice(i + 1)],
+      form,
+    )
+  }
   const drop = (i: number) => {
+    const { sections, form } = settle()
     if (sections.length <= 1 || !confirm(`Delete the ${sections[i].name} section?`)) return
     const left = sections.filter((_, k) => k !== i)
+    closeTyping()
     restructure(left, formAfterDelete(form, sections[i].name, left))
   }
   const rename = (i: number, name: string) =>
@@ -207,12 +249,15 @@ export function ChartEditor({
     onForm(next)
   }
   const add = (name: string) => {
-    restructure([...sections, { name, chords: '' }])
+    const { sections, form } = settle()
+    closeTyping()
+    restructure([...sections, { name: freeName(name, sections), chords: '' }], form)
     setShowAdd(false)
     setCustomName('')
   }
 
   const undo = () => {
+    const { sections, form, history } = settle()
     const previous = history.past[history.past.length - 1]
     if (!previous) return
     setHistory({ past: history.past.slice(0, -1), future: [{ sections, form }, ...history.future] })
@@ -223,6 +268,7 @@ export function ChartEditor({
     onForm(previous.form)
   }
   const redo = () => {
+    const { sections, form, history } = settle()
     const next = history.future[0]
     if (!next) return
     setHistory({ past: [...history.past, { sections, form }], future: history.future.slice(1) })
@@ -350,6 +396,9 @@ export function ChartEditor({
                       className="ce-name"
                       style={{ color: sectionColor(section.name) }}
                       value={section.name}
+                      // Saved when it is left, not on a pause: half typed, "Verse 3" can be
+                      // another part's "Verse", and the song order then lost this part's steps
+                      debounce={60_000}
                       onChange={name => rename(si, name)}
                       aria-label={`Name of section ${si + 1}`}
                     />
@@ -416,6 +465,9 @@ export function ChartEditor({
             })}
           </div>
 
+          {/* Under the parts: a line coming in above them would move them from under the finger */}
+          {lostTags.map(text => <div key={text} className="edit-warning" role="status">{text}</div>)}
+
           {showAdd ? (
             <div className="ce-add">
               {SECTION_TYPES.map(name => (
@@ -441,7 +493,7 @@ export function ChartEditor({
             <AutoSaveText multiline className="edit-notes" value={notes} onChange={onNotes} aria-label="Notes" />
           </div>
 
-          <button className="ce-history-btn" onClick={() => setShowHistory(true)}>Earlier versions of this song</button>
+          <button className="ce-history-btn" onClick={() => { settle(); setShowHistory(true) }}>Earlier versions of this song</button>
         </div>
       </div>
 

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useStore } from '../../store/use-store'
 import { keySpelling, shouldUseFlats, transposeText } from '../../music/theory'
 import { chordsToStore } from '../../music/chord-names'
+import { lostCtl1Tags } from '../../music/gx10'
 import { pickSongShape } from '../../store/song-shapes'
 import { useShownSong } from '../../hooks/use-shown-song'
 import { useSongChart } from '../../hooks/use-song-chart'
@@ -94,6 +95,8 @@ export function SongSheet({ picked = null, onPick, onUnsure, onLick }: Props) {
         songKey={chart.shapesKey}
         capo={chart.capo}
         notes={chart.notes}
+        // The guitarist's pedal, not the keyboard player's
+        lostTags={chart.keyboard ? [] : lostCtl1Tags(shown.title, chart.sections)}
         onChords={updateChordsAt}
         onSections={next => saveSections(shown.title, next)}
         onNotes={text => saveNotes(shown.title, text)}
