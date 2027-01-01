@@ -140,7 +140,7 @@
   padding: 0 20px;
   border-radius: 10px;
   background: var(--accent);
-  color: #fff;
+  color: var(--bg);
   font-size: 16px;
   font-weight: 700;
   flex-shrink: 0;
@@ -371,7 +371,7 @@
   font-size: 20px;
   font-weight: 800;
 }
-.cle-token.is-selected { background: var(--accent); color: #fff; }
+.cle-token.is-selected { background: var(--accent); color: var(--bg); }
 .cle-delete { color: #ef4444; font-size: 22px; }
 .cle-label {
   margin: 14px 0 6px;
@@ -392,7 +392,7 @@
   font-weight: 700;
 }
 .cle-chip:active, .cle-token:active { filter: brightness(1.35); }
-.cle-chip.is-selected { background: var(--accent); color: #fff; }
+.cle-chip.is-selected { background: var(--accent); color: var(--bg); }
 .cle-root { background: transparent; border: 2px solid var(--border); }
 .cle-root.is-selected { border-color: var(--accent); }
 .cle-chips + .cle-chips { margin-top: 8px; }
@@ -506,9 +506,9 @@
   font-weight: 700;
   line-height: 1;
 }
-.ce-chord.is-selected { background: var(--accent); color: #fff; }
+.ce-chord.is-selected { background: var(--accent); color: var(--bg); }
 .ce-chord.is-mark { font-size: 0.6em; font-weight: 600; color: var(--text-muted); }
-.ce-chord.is-mark.is-selected { color: #fff; }
+.ce-chord.is-mark.is-selected { color: var(--bg); }
 .ce-chord.is-bad { text-decoration: underline dotted #f87171; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .ce-gap {
   position: relative;
@@ -617,7 +617,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.ck-tab.is-selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ck-tab.is-selected { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 /* One set at a time, wrapped so every chord in it is in sight without scrolling */
 .ck-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 96px; overflow-y: auto; }
 .ck-chip {
@@ -643,7 +643,7 @@
 
 /* ---------- Saving: the status beside Done, and earlier versions of a song ---------- */
 .tb-save { align-self: center; padding: 0 6px; font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--text-muted); }
-.tb-save.is-saved { color: #4ade80; }
+.tb-save.is-saved { color: var(--success); }
 .tb-save.is-failed, .tb-save.is-readonly {
   padding: 6px 10px;
   border-radius: 8px;
@@ -707,7 +707,7 @@
   padding: 10px 14px;
   border-radius: 8px;
   background: var(--accent);
-  color: #fff;
+  color: var(--bg);
   font-size: 15px;
   font-weight: 700;
 }
@@ -818,7 +818,7 @@
 .capo-fret.is-selected { border-color: var(--accent); }
 .capo-fret-num { font-size: 16px; font-weight: 700; }
 .capo-fret-key { font-size: 13px; color: var(--text-muted); }
-.capo-fret-tip { font-size: 11px; font-weight: 700; color: #4ade80; text-transform: uppercase; letter-spacing: 0.04em; }
+.capo-fret-tip { font-size: 11px; font-weight: 700; color: var(--success); text-transform: uppercase; letter-spacing: 0.04em; }
 
 /* Hear a chord */
 .diagram-play {

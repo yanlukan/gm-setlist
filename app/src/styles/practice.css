@@ -16,7 +16,7 @@
 .setup-key .setup-btn { border-radius: 0; }
 .setup-key .setup-btn:first-child { border-radius: 8px 0 0 8px; }
 .setup-key .setup-btn:last-child { border-radius: 0 8px 8px 0; }
-.setup-btn.is-moved { border-color: #f59e0b; color: #f59e0b; }
+.setup-btn.is-moved { border-color: var(--warn); color: var(--warn); }
 .setup-btn.is-active { border-color: var(--accent); background: var(--accent); color: var(--bg); }
 .setup-btn.is-danger { border-color: var(--danger); color: var(--danger); }
 
@@ -31,7 +31,7 @@
 
 /* A chord with shapes is a button on Practice: tap to pick it, tap again to let go */
 button.chart-chord-tap { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration-style: dotted; }
-.chart-chord-tap.is-picked { color: #facc15; text-decoration-color: #facc15; }
+.chart-chord-tap.is-picked { color: var(--cue); text-decoration-color: var(--cue); }
 
 @media (orientation: landscape) and (min-width: 900px) {
   /* Practice keeps four bars a row on its side */
@@ -80,7 +80,7 @@ button.chart-chord-tap { padding: 0; border: 0; background: none; color: inherit
   color: var(--text);
   cursor: pointer;
 }
-.shape.is-picked { border-color: #facc15; }
+.shape.is-picked { border-color: var(--cue); }
 .shape-name { font-size: 15px; font-weight: 800; line-height: 18px; }
 .shape-where { font-size: 11px; line-height: 13px; color: var(--text-muted); }
 

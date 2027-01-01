@@ -1,13 +1,18 @@
 :root {
   --bg: #1a1a1a;
   --text: #ffffff;
-  --text-muted: #888888;
+  /* Small grey text on the panels too, not only on the page: #888888 was 3.6:1 on a song's tile */
+  --text-muted: #b0b0b0;
   --badge-bg: #333333;
   --edit-border: #f59e0b;
   --picker-bg: #2a2a2a;
   --accent: #4a9eff;
   --success: #4ade80;
   --danger: #ef4444;
+  /* How to play the song, the picked chord, the CTL1 tag */
+  --cue: #facc15;
+  /* Moved from the record: the Key button, the capo */
+  --warn: #f59e0b;
   --section-verse: #4a9eff;
   --section-chorus: #4ade80;
   --section-bridge: #fb923c;
@@ -30,6 +35,12 @@ body.light {
   --border: #d1d5db;
   --diagram-line: #9ca3af;
   --diagram-tile: #f3f4f6;
+  /* Darker marks too: the cue line was yellow on white at 1.5:1, and Saved 1.7:1 */
+  --accent: #1d4ed8;
+  --success: #166534;
+  --danger: #b91c1c;
+  --cue: #854d0e;
+  --warn: #92400e;
   /* Darker section colours: the dark-theme pastels are unreadable on white */
   --section-verse: #1d4ed8;
   --section-chorus: #15803d;
@@ -69,6 +80,12 @@ body.stage {
   --section-intro: #cccccc;
   --section-default: #cccccc;
   --border: #222222;
+  /* The dark theme's own marks, set again: with the light theme on, Stage's body has both classes */
+  --accent: #4a9eff;
+  --success: #4ade80;
+  --danger: #ef4444;
+  --cue: #facc15;
+  --warn: #f59e0b;
   --diagram-line: #444444;
   --diagram-tile: rgba(255, 255, 255, 0.06);
 }

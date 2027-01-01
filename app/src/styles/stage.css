@@ -30,7 +30,7 @@
 .song-title { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.1; }
 .song-facts { display: flex; flex-wrap: wrap; gap: 6px; }
 .edit-bar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.song-cue { color: #facc15; font-size: 17px; font-weight: 700; }
+.song-cue { color: var(--cue); font-size: 17px; font-weight: 700; }
 .form-strip.is-short .form-chip { padding: 2px 6px 2px 3px; }
 
 /* ---------- On its side: the header on one row ---------- */

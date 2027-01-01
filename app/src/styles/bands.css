@@ -172,9 +172,9 @@
   width: fit-content;
   max-width: 100%;
   padding: 1px 5px;
-  border: 1.5px solid #facc15;
+  border: 1.5px solid var(--cue);
   border-radius: 5px;
-  color: #facc15;
+  color: var(--cue);
   font-size: 11px;
   font-weight: 800;
   line-height: 1.25;
