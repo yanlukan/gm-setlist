@@ -2,7 +2,7 @@ import type { Section, Song, SongEdits, Snapshot } from '../types'
 import { builtInBeside } from '../data/library'
 import { sameSections } from '../music/chart-edits'
 import { sameForm } from '../music/form'
-import { canBeDrawn, getCustomSongs, importAllData, NO_RESTORE_POINT, takeSnapshot } from './persistence'
+import { canBeDrawn, getCustomSongs, importAllData, NO_RESTORE_POINT, readBackupFile, takeSnapshot } from './persistence'
 import { withDb } from './database'
 import { keepVersion } from './song-history'
 
@@ -45,6 +45,9 @@ async function keepChangedCharts(payload: string): Promise<void> {
 export async function restoreSnapshot(id: number): Promise<void> {
   const snap = (await withDb(d => d.get('snapshots', id))) as Snapshot | undefined
   if (!snap) throw new Error('Snapshot not found')
+  // A damaged one is refused before anything is written: a point taken at every try would
+  // push out the oldest one, which may be the last good one.
+  readBackupFile(snap.payload)
   // Snapshot the current state first, so restoring is itself undoable.
   if (!(await takeSnapshot('before restore'))) throw new Error(NO_RESTORE_POINT)
   await keepChangedCharts(snap.payload).catch(e => console.warn('keeping the charts failed:', e))

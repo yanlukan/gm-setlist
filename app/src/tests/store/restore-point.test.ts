@@ -67,6 +67,18 @@ describe('going back to a restore point', () => {
     expect(await getSongEdits('Roxanne')).toBeUndefined()
   })
 
+  it('refuses a damaged one before it writes anything: each try pushed out the oldest point, which may be the last good one', async () => {
+    const good = await point()
+    await saveSongEdits('Faith', { sections: 'x' } as never)
+    for (let i = 0; i < 29; i++) await takeSnapshot(`change ${i}`)
+    const points = (await listSnapshots()).map(s => s.id)
+    expect(points).toHaveLength(30)
+    for (const id of points.slice(0, 3)) await expect(restoreSnapshot(id)).rejects.toThrow('damaged')
+    expect((await listSnapshots()).map(s => s.id)).toEqual(points)
+    await restoreSnapshot(good)
+    expect(await getSongEdits('Faith')).toBeUndefined()
+  })
+
   it('changes nothing when what is there now cannot be kept first', async () => {
     await saveSetlistData(gig)
     const id = await point()
