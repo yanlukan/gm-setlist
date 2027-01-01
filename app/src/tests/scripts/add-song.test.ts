@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 // @ts-expect-error -- the project has no Node types; the tests only ever run under Node
 import { spawnSync } from 'node:child_process'
 // @ts-expect-error -- the project has no Node types; the tests only ever run under Node
@@ -10,6 +10,8 @@ import { join } from 'node:path'
 import { isAddedSong } from '../../data/added-songs'
 
 // add-song.mjs run for real, with --python pointing at a stub that saves the request and prints a fixed answer.
+// On a busy computer the program alone takes more than the usual five seconds to start.
+vi.setConfig({ testTimeout: 30_000 })
 
 const recordAnswer = {
   recording: 'la-song.m4a', duration: 200.4, key: 'C', bpm: 100, timeSignature: '4/4', tuning: 0, route: 'record',

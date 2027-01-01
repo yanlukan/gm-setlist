@@ -34,7 +34,10 @@ export function SongHeader({ chart, extraFrom, screen }: Props) {
           {/* The capo is the guitarist's: the keyboard has none */}
           {chart.capo > 0 && !keyboard && <span className="fact is-warn">Capo {chart.capo}</span>}
           {chart.lowerKey && <span className="fact is-danger">LOWER KEY</span>}
-          {screen === 'practice' && chart.edited && <span className="fact">EDITED</span>}
+          {/* While editing its place is kept, so the first change does not move Done and Reset */}
+          {screen === 'practice' && (chart.edited || editing) && (
+            <span className="fact" style={{ visibility: chart.edited ? undefined : 'hidden' }}>EDITED</span>
+          )}
         </span>
         {editing && <EditBar song={song.title} />}
       </div>

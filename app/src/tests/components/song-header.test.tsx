@@ -179,6 +179,14 @@ describe('EDITED', () => {
     render(<PracticeScreen />)
     expect(within(header()).queryByText('EDITED')).toBeNull()
   })
+
+  it('keeps its place from the start of editing, so the first change does not move Done and Reset', () => {
+    useStore.setState({ editMode: true })
+    render(<PracticeScreen />)
+    expect(within(header()).getByText('EDITED')).not.toBeVisible()
+    act(() => useStore.getState().saveSections('Faith', mine))
+    expect(within(header()).getByText('EDITED')).toBeVisible()
+  })
 })
 
 describe('the song order on Practice', () => {

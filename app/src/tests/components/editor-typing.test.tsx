@@ -97,6 +97,17 @@ describe('a part moved, copied or deleted while it is typed in', () => {
   })
 })
 
+describe('Reset straight after the last key', () => {
+  it('brings the original back, and the chords still being typed do not come over it', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    render(<><EditBar song={T} /><SongSheet /></>)
+    typeChords('Verse', '| B | A |')
+    fireEvent.click(button('Reset'))
+    wait(1000)
+    expect(useStore.getState().edits[T]?.sections).toBeUndefined()
+  })
+})
+
 describe('a part renamed', () => {
   it.each([0, 500])('keeps its new name when it is moved %i ms after the last letter, and no other part gets it', pause => {
     render(<SongSheet />)
@@ -140,6 +151,19 @@ describe('a part renamed', () => {
     fireEvent.click(button('Reset'))
     act(() => (document.activeElement as HTMLElement).blur())
     expect(useStore.getState().edits[T]?.sections).toBeUndefined()
+  })
+
+  it('is saved by the tap itself, not by the press before it', () => {
+    // The first change shows EDITED in the title line, and Done slid away from under the finger:
+    // the tap that should have closed the editor landed beside the button
+    render(<><EditBar song={T} /><SongSheet /></>)
+    act(() => nameBox(1).focus())
+    typeIn(nameBox(1), 'Verse A')
+    expect(fireEvent.mouseDown(button('Done'))).toBe(false) // refused: the box keeps the cursor
+    expect(fireEvent.mouseDown(nameBox(2))).toBe(true) // into another box it goes as ever
+    fireEvent.click(button('Done'))
+    expect(stored()[0].name).toBe('Verse A')
+    expect(useStore.getState().editMode).toBe(false)
   })
 
   it('is saved by a tap on a chord key, with the chord', () => {

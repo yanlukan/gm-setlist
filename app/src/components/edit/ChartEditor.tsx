@@ -146,15 +146,26 @@ export function ChartEditor({
     flushSync(() => { (document.activeElement as HTMLElement | null)?.blur() })
     return drawn.current
   }
-  // A part's name waits until its box is left, and any tap elsewhere leaves it,
-  // also Reset above the chart: it was written over the original chart after that
+  // A part's name waits until its box is left, and any tap elsewhere leaves it. Done
+  // and Reset above the chart also take the chords still being typed: after Reset
+  // they were written over the original chart.
+  // The name's box keeps the cursor until the tap has landed: left at the press, what
+  // it saved could move the button away from under the finger, and nothing happened.
   useEffect(() => {
-    const onTap = (e: MouseEvent) => {
-      const box = document.activeElement
-      if (box?.classList.contains('ce-name') && e.target !== box) settle()
+    const typingIn = (box: string) => document.activeElement?.classList.contains(box) ?? false
+    const onPress = (e: MouseEvent) => {
+      if (typingIn('ce-name') && e.target instanceof Element && e.target.closest('button')) e.preventDefault()
     }
+    const onTap = (e: MouseEvent) => {
+      const above = e.target instanceof Element && e.target.closest('.edit-bar') !== null
+      if ((typingIn('ce-name') && e.target !== document.activeElement) || (typingIn('edit-chords') && above)) settle()
+    }
+    document.addEventListener('mousedown', onPress, true)
     document.addEventListener('click', onTap, true)
-    return () => document.removeEventListener('click', onTap, true)
+    return () => {
+      document.removeEventListener('mousedown', onPress, true)
+      document.removeEventListener('click', onTap, true)
+    }
   }, [])
 
   /** Keep the chart and its order as they are now, so Undo can bring them back. */
