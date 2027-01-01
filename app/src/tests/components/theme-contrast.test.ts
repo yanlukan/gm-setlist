@@ -47,8 +47,25 @@ describe('text on Practice can be read', () => {
     for (const ground of grounds) expect(contrast(LIGHT[name] ?? '#ffffff', LIGHT[ground]), ground).toBeGreaterThanOrEqual(LIMIT)
   })
 
-  it.each(['--accent', '--success', '--cue', '--warn', '--text-muted'])('dark theme: %s', name => {
+  it.each(['--accent', '--success', '--danger', '--cue', '--warn', '--text-muted'])('dark theme: %s', name => {
     for (const ground of grounds) expect(contrast(DARK[name] ?? '#000000', DARK[ground]), ground).toBeGreaterThanOrEqual(LIMIT)
+  })
+
+  it('light theme: where to play, in green on a song\'s tile', () => {
+    expect(rule('layout.css', '.songtile-position')).toContain('color: var(--section-chorus);')
+    for (const ground of grounds) expect(contrast(LIGHT['--section-chorus'], LIGHT[ground]), ground).toBeGreaterThanOrEqual(LIMIT)
+  })
+
+  // Written once per place, the reds were 3.0:1 on white and 3.4:1 on the dark panels
+  it('writes red words and crosses in the theme\'s red, never in a fixed one', () => {
+    const fixed = readdirSync('src/styles').flatMap((file: string) =>
+      [...css(file).matchAll(/([^{}]+)\{[^{}]*[^-]color: (#ef4444|#f87171)/g)].map(m => `${file}: ${m[1].trim()}`),
+    )
+    expect(fixed).toEqual([])
+  })
+
+  it('+ Add Section is written in a colour that can be read on white', () => {
+    expect(rule('editor.css', '.ce-add-btn')).toContain('\n  color: var(--warn);')
   })
 
   it('takes those marks from the theme, not from a fixed colour', () => {

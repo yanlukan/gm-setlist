@@ -8,7 +8,7 @@
   --picker-bg: #2a2a2a;
   --accent: #4a9eff;
   --success: #4ade80;
-  --danger: #ef4444;
+  --danger: #f87171;
   /* How to play the song, the picked chord, the CTL1 tag */
   --cue: #facc15;
   /* Moved from the record: the Key button, the capo */
@@ -43,7 +43,7 @@ body.light {
   --warn: #92400e;
   /* Darker section colours: the dark-theme pastels are unreadable on white */
   --section-verse: #1d4ed8;
-  --section-chorus: #15803d;
+  --section-chorus: #166534;
   --section-bridge: #c2410c;
   --section-prechorus: #7e22ce;
   --section-solo: #be185d;
@@ -83,7 +83,7 @@ body.stage {
   /* The dark theme's own marks, set again: with the light theme on, Stage's body has both classes */
   --accent: #4a9eff;
   --success: #4ade80;
-  --danger: #ef4444;
+  --danger: #f87171;
   --cue: #facc15;
   --warn: #f59e0b;
   --diagram-line: #444444;

@@ -49,7 +49,7 @@
   font-weight: 800;
 }
 .cle-token.is-selected { background: var(--accent); color: var(--bg); }
-.cle-delete { color: #ef4444; font-size: 22px; }
+.cle-delete { color: var(--danger); font-size: 22px; }
 .cle-label {
   margin: 14px 0 6px;
   font-size: 12px;
@@ -129,7 +129,7 @@
 .edit-name:focus,
 .edit-chords:focus,
 .edit-notes:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.edit-warning { margin-top: 4px; font-size: 14px; font-weight: 600; color: #f87171; }
+.edit-warning { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--danger); }
 @media (max-width: 600px) {
   /* Buttons and name on one line, the chords underneath at full width */
   .edit-name { flex: 1; width: auto; min-width: 0; }
@@ -170,7 +170,7 @@
   font-size: 16px;
 }
 .ce-act.ce-text { font-size: 14px; font-weight: 700; color: var(--text); }
-.ce-act.ce-drop { color: #ef4444; }
+.ce-act.ce-drop { color: var(--danger); }
 /* One row per line of the chart; a chord is a target, and so is every gap between chords */
 .ce-line { display: flex; flex-wrap: wrap; align-items: stretch; }
 .ce-chord {
@@ -236,7 +236,7 @@
   border: 2px dashed var(--edit-border, #f59e0b);
   border-radius: 8px;
   background: transparent;
-  color: var(--edit-border, #f59e0b);
+  color: var(--warn);
   font-size: 15px;
   font-weight: 600;
 }
@@ -391,7 +391,7 @@
 
 /* ---------- Your saved charts ---------- */
 .sc-flag { font-size: 13px; font-weight: 700; }
-.sc-flag.is-bad { color: #f87171; }
+.sc-flag.is-bad { color: var(--danger); }
 .sc-diff { margin-bottom: 10px; }
 .sc-line { display: flex; gap: 10px; padding: 2px 0; font-size: 14px; }
 .sc-label { flex: 0 0 56px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
@@ -458,7 +458,7 @@
   font-size: 14px;
   font-weight: 700;
 }
-.fe-tool.is-danger { color: #ef4444; }
+.fe-tool.is-danger { color: var(--danger); }
 .fe-add { align-items: center; margin-top: 8px; }
 .fe-add-label { flex: 1 1 100%; font-size: 13px; color: var(--text-muted); }
 .fe-add-btn {

@@ -51,7 +51,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
       return (
         <div style={{ padding: 24, color: '#fff', background: '#1a1a1a', minHeight: '100vh' }}>
           <h1 style={{ fontSize: 20, marginBottom: 12 }}>PlayBook v{APP_VERSION}</h1>
-          <p style={{ color: '#ef4444', marginBottom: 8 }}>Something went wrong:</p>
+          <p style={{ color: 'var(--danger)', marginBottom: 8 }}>Something went wrong:</p>
           <pre style={{ fontSize: 12, color: '#888', whiteSpace: 'pre-wrap' }}>
             {this.state.error.message}
           </pre>
