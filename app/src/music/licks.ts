@@ -1,4 +1,6 @@
 import { LICKS } from '../data/licks'
+import { BEAT, REPEAT_BAR } from './bars'
+import { barChords, barsOfSection } from './evidence'
 import { keyUsesFlats, transposeChord } from './theory'
 
 /** A fill or lick the record's guitar plays, drawn in its bar in the Licks view. */
@@ -32,6 +34,26 @@ export function licksOf(title: string, table: Record<string, Lick[]> = LICKS): L
 /** The licks that start in one bar of a part. */
 export function licksInBar(licks: Lick[], section: string, bar: number): Lick[] {
   return licks.filter(l => l.section === section && l.bar === bar)
+}
+
+/** A bar's chords to compare, whatever its beats; a repeat bar holds those of the bar it repeats. */
+function chordsIn(bars: string[][], bar: number): string {
+  let at = bar
+  while (at > 0 && bars[at]?.[0] === REPEAT_BAR) at--
+  return barChords((bars[at] ?? []).filter(t => t !== BEAT))
+}
+
+/**
+ * Whether a bar of the player's own part is still the bar the record's fill
+ * was written for: as many bars in the part as the built-in one has, and the
+ * same chords in this one. Both as stored, at the song's own pitch.
+ */
+export function sameBarAs(builtIn: string | undefined, mine: string, bar: number): boolean {
+  if (builtIn === undefined) return false
+  if (builtIn === mine) return true
+  const theirs = barsOfSection(builtIn)
+  const own = barsOfSection(mine)
+  return own.length === theirs.length && chordsIn(own, bar) === chordsIn(theirs, bar)
 }
 
 const ROOTS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }

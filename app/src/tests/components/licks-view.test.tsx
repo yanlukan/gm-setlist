@@ -3,6 +3,8 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { PracticeScreen } from '../../components/practice/PracticeScreen'
 import { StageScreen } from '../../components/stage/StageScreen'
 import { useStore } from '../../store/use-store'
+import { DEFAULT_SONGS } from '../../data/library'
+import { startOn } from '../start-on'
 import type { Song } from '../../types'
 
 // The Licks view: with Show licks on, the record's fills sit in their bars.
@@ -120,5 +122,33 @@ describe('the Licks view', () => {
   it('is remembered', async () => {
     act(() => useStore.getState().toggleShowLicks())
     expect(useStore.getState().showLicks).toBe(true)
+  })
+
+  describe("on the player's own chart of a part", () => {
+    const LOVE = "I Can't Make You Love Me"
+    const builtIn = DEFAULT_SONGS.find(s => s.title === LOVE)!
+    const open = (change: (verse: string) => string) => {
+      startOn(LOVE)
+      useStore.getState().saveSections(LOVE, builtIn.sections.map(s => (s.name === 'Verse' ? { ...s, chords: change(s.chords) } : s)))
+      useStore.setState({ showLicks: true })
+      render(<PracticeScreen />)
+    }
+    const licksIn = (name: string) => Array.from(barsOf(name)).flatMap((bar, i) => (bar.querySelector('.bar-lick') ? [i] : []))
+
+    it('draws no fill in a part with a bar more: it would sit under another chord', () => {
+      open(verse => `|  Cadd9  ${verse}`)
+      expect(licksIn('Verse')).toEqual([])
+      expect(licksIn('Intro')).toEqual([5]) // a part left as it was keeps its fill
+    })
+
+    it('draws no fill in a bar that has other chords now', () => {
+      open(verse => verse.replace(/\n(.*?)Em11  C /, '\n$1Em11  D '))
+      expect(licksIn('Verse')).toEqual([])
+    })
+
+    it('keeps the fills when only the lines or another bar changed', () => {
+      open(verse => verse.replace('Cadd9', 'C').replace('\n', '\n\n'))
+      expect(licksIn('Verse')).toEqual([5])
+    })
   })
 })

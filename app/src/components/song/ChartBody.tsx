@@ -8,7 +8,7 @@ import { BandChart } from './BandChart'
 import { ctl1Tags } from '../../music/gx10'
 import type { UnsureBar } from '../../music/evidence'
 import { useStore } from '../../store/use-store'
-import { beatName, licksInBar, licksOf, shownNotes, type Lick } from '../../music/licks'
+import { beatName, licksInBar, licksOf, sameBarAs, shownNotes, type Lick } from '../../music/licks'
 import { playedKey as bandKeyOf } from '../../music/setlist-text'
 
 interface Props {
@@ -81,6 +81,11 @@ export function ChartBody({ chart, onChord, picked = null, onUnsure, onLick, sec
     const name = readSections[section]?.name
     const here = name ? licksInBar(licks, name, bar) : []
     if (!here.length) return null
+    // On the player's own chart of this part the bar can be another one: no fill under the wrong chord
+    if (chart.songEdits?.sections) {
+      const builtIn = song.sections.find(s => s.name === name)?.chords
+      if (!sameBarAs(builtIn, chart.sections[section].chords, bar)) return null
+    }
     return (
       <span className="bar-licks">
         {here.map((lick, i) => {
