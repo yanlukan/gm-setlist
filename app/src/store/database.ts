@@ -60,3 +60,23 @@ export async function withDb<T>(work: (d: IDBPDatabase) => Promise<T>): Promise<
     return work(await db())
   }
 }
+
+/** The last write asked for, by what it writes. */
+const lastAsked = new Map<string, object>()
+
+/**
+ * A write that replaces what is saved under `what` (one song's edits, one
+ * setting). Its second try comes late: when a newer write of the same thing
+ * was asked for in the meantime, trying again would put the older one back
+ * over it, so it is left to the newer one.
+ */
+export async function replaceSaved(what: string, work: (d: IDBPDatabase) => Promise<unknown>): Promise<void> {
+  const mine = {}
+  lastAsked.set(what, mine)
+  let tried = false
+  await withDb(async d => {
+    if (tried && lastAsked.get(what) !== mine) return
+    tried = true
+    await work(d)
+  })
+}

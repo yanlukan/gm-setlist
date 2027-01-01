@@ -1,6 +1,6 @@
 import type { IDBPDatabase } from 'idb'
 import type { Song, SongEdits, SongVersion, SetlistData, Snapshot, Theme } from '../types'
-import { withDb } from './database'
+import { replaceSaved, withDb } from './database'
 
 /** How many auto-snapshots to keep. Roughly a week of heavy editing. */
 const MAX_SNAPSHOTS = 30
@@ -10,7 +10,7 @@ const ONE_CHANGE_MS = 10 * 60 * 1000
 export { db, resetDb } from './database'
 
 export async function saveSongEdits(title: string, edits: SongEdits): Promise<void> {
-  await withDb(d => d.put('songEdits', { title, ...edits }))
+  await replaceSaved(`song:${title}`, d => d.put('songEdits', { title, ...edits }))
 }
 
 export async function getSongEdits(title: string): Promise<SongEdits | undefined> {
@@ -21,7 +21,7 @@ export async function getSongEdits(title: string): Promise<SongEdits | undefined
 }
 
 export async function deleteSongEdits(title: string): Promise<void> {
-  await withDb(d => d.delete('songEdits', title))
+  await replaceSaved(`song:${title}`, d => d.delete('songEdits', title))
 }
 
 // Earlier versions of each song. They live in the settings store under a key
@@ -54,7 +54,7 @@ export async function getSetlistData(): Promise<SetlistData | undefined> {
 }
 
 export async function saveCustomSongs(songs: Song[]): Promise<void> {
-  await withDb(d => d.put('customSongs', songs, 'all'))
+  await replaceSaved('customSongs', d => d.put('customSongs', songs, 'all'))
 }
 
 export async function getCustomSongs(): Promise<Song[]> {
@@ -62,7 +62,7 @@ export async function getCustomSongs(): Promise<Song[]> {
 }
 
 export async function saveTheme(theme: Theme): Promise<void> {
-  await withDb(d => d.put('settings', theme, 'theme'))
+  await replaceSaved('setting:theme', d => d.put('settings', theme, 'theme'))
 }
 
 export async function getTheme(): Promise<Theme | undefined> {
@@ -71,7 +71,7 @@ export async function getTheme(): Promise<Theme | undefined> {
 
 /** Small UI preferences that should survive a relaunch. */
 export async function saveSetting(key: string, value: unknown): Promise<void> {
-  await withDb(d => d.put('settings', value, key))
+  await replaceSaved(`setting:${key}`, d => d.put('settings', value, key))
 }
 
 export async function getSetting<T>(key: string): Promise<T | undefined> {
@@ -79,7 +79,7 @@ export async function getSetting<T>(key: string): Promise<T | undefined> {
 }
 
 export async function saveSelectedVoicings(voicings: Record<string, number>): Promise<void> {
-  await withDb(d => d.put('settings', voicings, 'selectedVoicings'))
+  await replaceSaved('setting:selectedVoicings', d => d.put('settings', voicings, 'selectedVoicings'))
 }
 
 export async function getSelectedVoicings(): Promise<Record<string, number> | undefined> {

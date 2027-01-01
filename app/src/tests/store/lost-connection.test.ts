@@ -77,6 +77,40 @@ describe('the browser drops the database connection', () => {
   })
 })
 
+describe('a write that fails while a newer one of the same thing goes through', () => {
+  beforeEach(() => {
+    // Only the first write is broken off; its second try comes after the newer write
+    const put = IDBObjectStore.prototype.put
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementationOnce(function (this: IDBObjectStore, value, key) {
+      const request = put.call(this, value, key)
+      this.transaction.abort()
+      return request
+    })
+  })
+  /** Long enough for the second try to have been made. */
+  const settle = () => toLand(() => expect(state().saveStatus).toBe('saved'))
+
+  it('is not put back over the newer one', async () => {
+    state().saveBpm('Faith', 77)
+    state().saveBpm('Faith', 78)
+    await settle()
+    expect((await getSongEdits('Faith'))?.bpm).toBe(78)
+  })
+
+  it('does not bring back a song that was reset', async () => {
+    state().saveBpm('Faith', 77)
+    state().resetEdits('Faith')
+    await settle()
+    expect(await getSongEdits('Faith')).toBeUndefined()
+  })
+
+  it('is still saved when nothing newer came', async () => {
+    state().saveBpm('Faith', 77)
+    await settle()
+    expect((await getSongEdits('Faith'))?.bpm).toBe(77)
+  })
+})
+
 describe('a change that could not be saved is said on screen', () => {
   beforeEach(() => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
