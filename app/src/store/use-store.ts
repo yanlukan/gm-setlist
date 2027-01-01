@@ -624,11 +624,12 @@ export const useStore = create<StoreState>((set, get) => ({
   deleteCustomSong: (title: string) => {
     if (!get().customSongs.some(song => song.title === title)) return // built-in songs stay
     const previous = get().setlistData
+    const builtIn = DEFAULT_SONGS.some(song => song.title === title) // it takes the other one's place in the lists
     set(state => {
       const lists = Object.fromEntries(
         Object.entries(state.setlistData.lists).map(([id, list]) => [
           id,
-          { ...list, songTitles: list.songTitles.filter(t => t !== title) },
+          { ...list, songTitles: list.songTitles.filter(t => builtIn || t !== title) },
         ]),
       )
       const { [title]: _, ...otherEdits } = state.edits

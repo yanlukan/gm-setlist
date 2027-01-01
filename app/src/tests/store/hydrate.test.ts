@@ -318,6 +318,14 @@ describe("the player's own song and a built-in one with the same title", () => {
     useStore.getState().deleteCustomSong(mine.title)
     expect(useStore.getState().allSongs().filter(s => s.title === mine.title)).toEqual([DEFAULT_SONGS[0]])
   })
+
+  it('and it takes the other one\'s place in every setlist', () => {
+    const inLists = () => Object.values(useStore.getState().setlistData.lists).map(list => list.songTitles)
+    const before = inLists()
+    expect(before.flat()).toContain(mine.title)
+    useStore.getState().deleteCustomSong(mine.title)
+    expect(inLists()).toEqual(before)
+  })
 })
 
 describe('deleting a setlist', () => {
