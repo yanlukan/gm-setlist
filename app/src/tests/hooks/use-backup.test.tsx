@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { useBackup } from '../../hooks/use-backup'
 import { useStore } from '../../store/use-store'
-import { db, resetDb, exportAllData, getSongEdits, saveSongEdits } from '../../store/persistence'
+import { db, resetDb, exportAllData, getSongEdits, listSnapshots, saveSongEdits } from '../../store/persistence'
 import { shareFile } from '../../utils/share'
 
 vi.mock('../../utils/share', () => ({ shareFile: vi.fn(async () => 'shared') }))
@@ -64,5 +64,18 @@ describe('Import a backup', () => {
     await act(() => result.current.importBackup(new File([backup], 'backup.json')))
     expect((await getSongEdits('Faith'))?.notes).toBe('Mine')
     expect(alert).toHaveBeenCalledWith(expect.stringContaining('nothing was changed'))
+  })
+
+  it.each([
+    ['no backup at all', 'nope', 'not a PlayBook backup'],
+    ['a damaged one', JSON.stringify({ version: 3, songEdits: [{ title: 'Faith', sections: 'all of it' }] }), 'damaged'],
+  ])('a file that is %s is refused before anything is kept or changed', async (_, text, says) => {
+    await saveSongEdits('Faith', { notes: 'Mine' })
+    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {})
+    const { result } = renderHook(() => useBackup())
+    await act(() => result.current.importBackup(new File([text], 'backup.json')))
+    expect(alert).toHaveBeenCalledWith(expect.stringContaining(says))
+    expect((await getSongEdits('Faith'))?.notes).toBe('Mine')
+    expect(await listSnapshots()).toEqual([]) // it took one of the thirty places for nothing
   })
 })

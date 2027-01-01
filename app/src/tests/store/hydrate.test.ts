@@ -1,10 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useStore, whenSaved } from '../../store/use-store'
 import {
-  db, resetDb, saveSetlistData, getSetlistData, listSnapshots,
+  db, resetDb, saveCustomSongs, saveSetlistData, getSetlistData, listSnapshots,
   getCustomSongs, getSongEdits, getSetting, saveSetting,
 } from '../../store/persistence'
 import { restoreSnapshot } from '../../store/restore-point'
+import { DEFAULT_SONGS } from '../../data/library'
 import type { SetlistData } from '../../types'
 import { CRYER_SETLIST, REHEARSAL_SETLIST, GIG_SETLIST_2026 as G } from '../../data/songs'
 
@@ -295,6 +296,27 @@ describe('deleting your own song', () => {
   it('never deletes a built-in song', () => {
     useStore.getState().deleteCustomSong('Faith')
     expect(useStore.getState().setlistSongs().map(s => s.title)).toContain('Faith')
+  })
+})
+
+describe("the player's own song and a built-in one with the same title", () => {
+  // It cannot be made in the app, which refuses a title it has: a release can bring one
+  const mine = { ...DEFAULT_SONGS[0], sections: [{ name: 'Mine', chords: '|  G  |  D  |' }], notes: 'My own' }
+
+  beforeEach(async () => {
+    await saveCustomSongs([mine])
+    await useStore.getState().hydrate()
+  })
+
+  it('the one the player made is shown, and only that one', () => {
+    const { allSongs, getEditedSections } = useStore.getState()
+    expect(allSongs().filter(s => s.title === mine.title)).toEqual([mine])
+    expect(getEditedSections(mine.title)).toEqual(mine.sections)
+  })
+
+  it('the built-in one is there once the player deletes theirs', () => {
+    useStore.getState().deleteCustomSong(mine.title)
+    expect(useStore.getState().allSongs().filter(s => s.title === mine.title)).toEqual([DEFAULT_SONGS[0]])
   })
 })
 

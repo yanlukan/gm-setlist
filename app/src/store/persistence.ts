@@ -4,6 +4,8 @@ import { withDb } from './database'
 
 /** How many auto-snapshots to keep. Roughly a week of heavy editing. */
 const MAX_SNAPSHOTS = 30
+/** Songs added one by one within this time of each other are one change, with one restore point. */
+const ONE_CHANGE_MS = 10 * 60 * 1000
 
 export { db, resetDb } from './database'
 
@@ -104,6 +106,7 @@ export async function takeSnapshot(
   setlistsOverride?: SetlistData,
 ): Promise<boolean> {
   try {
+    if (await samePoint(reason)) return true
     const payload =
       setlistsOverride === undefined
         ? await exportAllData()
@@ -119,6 +122,18 @@ export async function takeSnapshot(
   }
   await trimSnapshots().catch(e => console.warn('trimming restore points failed:', e))
   return true
+}
+
+/**
+ * Whether the newest restore point serves this change too. Building a list
+ * takes a tap for each song, and one point for each tap pushed out the ones
+ * that matter, like the one from before a setlist was deleted.
+ */
+async function samePoint(reason: string): Promise<boolean> {
+  if (reason !== 'add song') return false
+  const newest: Snapshot | undefined = await withDb(async d =>
+    (await d.transaction('snapshots').store.openCursor(null, 'prev'))?.value)
+  return newest?.reason === reason && Math.abs(Date.now() - Date.parse(newest.at)) < ONE_CHANGE_MS
 }
 
 /** Let the oldest restore points beyond MAX_SNAPSHOTS go. */
@@ -231,7 +246,8 @@ export function validateBackup(backup: any): string | null {
   return null
 }
 
-export async function importAllData(json: string): Promise<void> {
+/** A backup file's contents; throws what to tell the player when it is not one, or damaged. */
+export function readBackupFile(json: string): any {
   let backup
   try {
     backup = JSON.parse(json)
@@ -240,7 +256,11 @@ export async function importAllData(json: string): Promise<void> {
   }
   const problem = validateBackup(backup)
   if (problem) throw new Error(problem)
+  return backup
+}
 
+export async function importAllData(json: string): Promise<void> {
+  const backup = readBackupFile(json)
   await withDb(d => writeAllData(d, backup))
 }
 

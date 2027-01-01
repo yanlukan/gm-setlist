@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useStore, whenSaved } from '../store/use-store'
-import { exportAllData, importAllData, NO_RESTORE_POINT, takeSnapshot } from '../store/persistence'
+import { exportAllData, importAllData, NO_RESTORE_POINT, readBackupFile, takeSnapshot } from '../store/persistence'
 import { shareFile } from '../utils/share'
 
 /** The saved data once the last change is in it. */
@@ -46,6 +46,7 @@ export function useBackup() {
   const importBackup = async (file: File) => {
     try {
       const json = await file.text()
+      readBackupFile(json) // a wrong file is refused here, before it takes a restore point's place
       // Importing replaces everything, so keep a way back first.
       if (!(await takeSnapshot('before import'))) throw new Error(NO_RESTORE_POINT)
       await importAllData(json)

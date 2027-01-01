@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { useMemo } from 'react'
 import type { Song, Section, SongEdits, SongVersion, Setlist, SetlistData } from '../types'
-import { DEFAULT_SONGS } from '../data/library'
+import { builtInBeside, DEFAULT_SONGS } from '../data/library'
 import { CRYER_SETLIST, GIG_SETLIST_2026, REHEARSAL_SETLIST } from '../data/songs'
 import { transposeInKey, transposeChord, shouldUseFlats } from '../music/theory'
 import { transposeFor } from '../music/setlist-text'
@@ -632,8 +632,10 @@ export const useStore = create<StoreState>((set, get) => ({
         ]),
       )
       const { [title]: _, ...otherEdits } = state.edits
+      const customSongs = state.customSongs.filter(song => song.title !== title)
       return keepPlaces(state, {
-        customSongs: state.customSongs.filter(song => song.title !== title),
+        customSongs,
+        songs: builtInBeside(customSongs),
         setlistData: { ...state.setlistData, lists },
         edits: otherEdits,
         extra: state.extra?.title === title ? null : state.extra,
@@ -743,7 +745,7 @@ export const useStore = create<StoreState>((set, get) => ({
       const savedIndex = placesResult?.[setlists.activeId] ?? 0
       return {
         ...(setlistDataResult && { setlistData: setlistDataResult }),
-        ...(customSongsResult && customSongsResult.length > 0 && { customSongs: customSongsResult }),
+        ...(customSongsResult && customSongsResult.length > 0 && { customSongs: customSongsResult, songs: builtInBeside(customSongsResult) }),
         ...viewResult,
         ...(selectedVoicingsResult && { selectedVoicings: selectedVoicingsResult }),
         ...(ownShapesResult && { ownShapes: ownShapesResult }),

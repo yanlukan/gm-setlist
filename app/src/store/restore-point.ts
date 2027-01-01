@@ -1,5 +1,5 @@
 import type { Section, Song, SongEdits, Snapshot } from '../types'
-import { DEFAULT_SONGS } from '../data/library'
+import { builtInBeside } from '../data/library'
 import { sameSections } from '../music/chart-edits'
 import { sameForm } from '../music/form'
 import { canBeDrawn, getCustomSongs, importAllData, NO_RESTORE_POINT, takeSnapshot } from './persistence'
@@ -29,8 +29,9 @@ const sameChart = (a: Chart, b: Chart) =>
 async function keepChangedCharts(payload: string): Promise<void> {
   const before = JSON.parse(payload) as { songEdits?: (SongEdits & { title: string })[]; customSongs?: Song[] }
   const now = (await withDb(d => d.getAll('songEdits'))) as (SongEdits & { title: string })[]
-  const songsNow = [...DEFAULT_SONGS, ...(await getCustomSongs())]
-  const songsThen = [...DEFAULT_SONGS, ...(before.customSongs ?? [])]
+  const withOwn = (own: Song[]) => [...builtInBeside(own), ...own]
+  const songsNow = withOwn(await getCustomSongs())
+  const songsThen = withOwn(before.customSongs ?? [])
   for (const edits of now) {
     const mine = chartOf(edits.title, edits, songsNow)
     if (!mine) continue // damaged: there is no chart to keep, and it must not stop the way back
