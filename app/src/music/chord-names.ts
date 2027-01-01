@@ -2,6 +2,7 @@
 // charts use one spelling (Em11, Fmaj7, C/E), so a typed name is tidied to
 // it, and only names the app can draw shapes for count as chords.
 import { chordNotes } from './voicings'
+import { isChordToken, normalizeChordText, parseChordText } from './chord-text'
 import { normalizeQuality } from '../data/chords-db'
 
 export interface QualityGroup {
@@ -38,6 +39,23 @@ export function normalizeChordName(typed: string): string | null {
   if (!m) return null
   const name = note(m[1]) + tidyQuality(m[2]) + (m[3] ? '/' + note(m[3]) : '')
   return chordNotes(name) ? name : null
+}
+
+/**
+ * A part's chords as edited on screen, as they are stored: tidied (Return is a
+ * line break, never a join, and stray spaces go), and back at the song's own
+ * pitch. A chord the part already had keeps its stored spelling: moved there
+ * and back, Cb7 came home as B7. Only what is no chord as typed is respelled:
+ * "em" is Em, which used to stay put when a capo moved the chords beside it.
+ */
+export function chordsToStore(edited: string, shown: string, stored: string, toSourcePitch: (text: string) => string): string {
+  const before = parseChordText(shown).flat()
+  const was = parseChordText(stored).flat()
+  const kept = new Map(before.length === was.length ? before.map((token, i) => [token, was[i]]) : [])
+  return normalizeChordText(edited).replace(/\S+/g, typed => {
+    const token = kept.has(typed) || isChordToken(typed) ? typed : (normalizeChordName(typed) ?? typed)
+    return kept.get(token) ?? toSourcePitch(token)
+  })
 }
 
 /**

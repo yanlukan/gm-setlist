@@ -5,6 +5,7 @@ import { DEFAULT_SONGS } from '../../data/library'
 import { GIG_SETLIST_2026 } from '../../data/songs'
 import { useStore } from '../../store/use-store'
 import { normalizeChordText } from '../../music/chord-text'
+import { chordsToStore } from '../../music/chord-names'
 import { keySpelling, shouldUseFlats, transposeInKey, transposeText } from '../../music/theory'
 import { transposeFor } from '../../music/setlist-text'
 
@@ -144,5 +145,38 @@ describe('the chart text itself', () => {
       }
     }
     expect(changed).toEqual([])
+  })
+
+  it('keeps every chord that was not touched as it was spelled, every song, capo 0 to 7', () => {
+    // Kissing a Fool's Cb7 came back from an edit under capo 1 as B7
+    const changed: string[] = []
+    for (const song of DEFAULT_SONGS) {
+      for (let capo = 0; capo <= 7; capo++) {
+        const semitones = transposeFor(song) - capo
+        const { letterShift } = keySpelling(song.key, semitones)
+        const toSource = (text: string) =>
+          transposeText(text, -semitones, shouldUseFlats(song.key, 0), letterShift === undefined ? undefined : -letterShift)
+        for (const section of song.sections) {
+          const shown = transposeInKey(section.chords, song.key, semitones)
+          const back = chordsToStore(`${shown}\n|`, shown, section.chords, toSource)
+          if (back !== `${section.chords}\n|`) changed.push(`${song.title}, capo ${capo}, ${section.name}: ${section.chords}  ->  ${back}`)
+        }
+      }
+    }
+    expect(changed).toEqual([])
+  })
+
+  it('keeps Kissing a Fool\'s Cb7 when a bar line is added beside it under a capo', () => {
+    const title = 'Kissing a Fool'
+    const song = DEFAULT_SONGS.find(s => s.title === title)!
+    const i = song.sections.findIndex(s => s.chords.includes('Cb7'))
+    useStore.setState({ currentIndex: gigSongs.findIndex(s => s.title === title), editMode: true })
+    useStore.getState().setCapo(title, 1)
+    render(<SongSheet />)
+    const part = screen.getAllByRole('group', { name: song.sections[i].name })[0]
+    const ends = within(part).getAllByRole('button', { name: /^Cursor at the end of line/ })
+    fireEvent.click(ends[ends.length - 1])
+    fireEvent.click(within(screen.getByRole('group', { name: 'Chord keyboard' })).getByRole('button', { name: 'Bar line' }))
+    expect(useStore.getState().edits[title].sections![i].chords).toBe(`${song.sections[i].chords}  |`)
   })
 })

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useStore } from '../../store/use-store'
 import { keySpelling, shouldUseFlats, transposeText } from '../../music/theory'
-import { normalizeChordText } from '../../music/chord-text'
+import { chordsToStore } from '../../music/chord-names'
 import { pickSongShape } from '../../store/song-shapes'
 import { useShownSong } from '../../hooks/use-shown-song'
 import { useSongChart } from '../../hooks/use-song-chart'
@@ -74,8 +74,7 @@ export function SongSheet({ picked = null, onPick, onUnsure, onLick }: Props) {
 
   // Chord edits arrive as shown on screen and are stored at the song's own pitch.
   const updateChordsAt = (index: number, chords: string) => {
-    // Tidy first: Return is a line break, never a join, and stray spaces go
-    const atSource = toSourcePitch(normalizeChordText(chords))
+    const atSource = chordsToStore(chords, chart.displaySections[index].chords, chart.sections[index].chords, toSourcePitch)
     saveSections(shown.title, chart.sections.map((sec, i) => (i === index ? { ...sec, chords: atSource } : sec)))
   }
 
