@@ -8,6 +8,7 @@
 // saved as the app saves them (release-saved.mjs), on the 11-inch iPad in WebKit; and the check's
 // own song of unsure bars at every size: an unsure mark may not cover a chord or leave the screen.
 // Usage, from app/: npm run build && npm run check:release   (just the lick pass: npm run check:release -- --licks)
+// The eight pairs of an engine and a size are checked four at a time; `-- --at-once=1` takes them one by one.
 // Exit 0 when everything passes; otherwise 1 with one line per problem:
 //   <engine> <size> <screen> <nn> <song> bar <n>: <problem>
 //   <engine> <size> <screen> <nn> <song> section <n>: runs past its width
@@ -29,7 +30,10 @@ import { loadAddedSongs } from './added-songs.mjs'
 import { PHONE, problems, sortOut } from './release-problems.mjs'
 import { CHECK_MARKS, CHECK_SONG, PUT_SAVED, SAVED } from './release-saved.mjs'
 
-const PORT = 4179
+/** A number given as `--name=4`, or the usual one. */
+const option = (name, usual) => Number(process.argv.find(arg => arg.startsWith(`--${name}=`))?.split('=')[1]) || usual
+/** `--port=4180` lets two working copies be checked at the same time. */
+const PORT = option('port', 4179)
 const URL = `http://localhost:${PORT}/gm-setlist/`
 const APP = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SHOTS = join(APP, 'release-shots')
@@ -57,6 +61,8 @@ const SCREENS = ['Stage', 'Practice']
 const LICK_SONGS = [...readFileSync(join(APP, 'src', 'data', 'licks.ts'), 'utf8').matchAll(/^ {2}(?:"([^"]+)"|(\w+)): \[$/gm)].map(m => m[1] ?? m[2])
 /** `--licks`: only the lick pass, to try a change to the labels without the 360 pages. */
 const ONLY_LICKS = process.argv.includes('--licks')
+/** How many pairs of an engine and a size are checked at the same time. */
+const AT_ONCE = option('at-once', 4)
 /** The sizes the saved charts are checked at: the 11-inch iPad, upright and on its side. */
 const SAVED_SIZES = ['820x1180', '1180x820']
 
@@ -167,7 +173,7 @@ async function startServer() {
     await sleep(200)
   }
   await stopServer(server)
-  throw new Error('The preview server did not start (is the app built? is port 4179 free?)')
+  throw new Error(`The preview server did not start (is the app built? is port ${PORT} free?)`)
 }
 
 /** Stops the preview server and everything it started, and waits until it has gone. */
@@ -245,13 +251,12 @@ async function turnOnLicks(page) {
 }
 
 const hashes = existsSync(join(SHOTS, 'hashes.json')) ? JSON.parse(readFileSync(join(SHOTS, 'hashes.json'), 'utf8')) : {}
-const changed = []
-const lines = ADDED.skipped.map(({ file, reason }) => `added ${file}: skipped, ${reason}`)
-const warnings = []
-let pages = 0
+/** What one pair found. Each has its own, so the report is in the same order however the pairs ran. */
+const nothingYet = () => ({ lines: [], warnings: [], changed: [], pages: 0 })
 
 /** Measures the song on screen, records its problems, and keeps its picture as `<shot>.png`. */
-async function check(page, engineName, size, screen, label, shot, marker, markCount) {
+async function check(found, page, engineName, size, screen, label, shot, marker, markCount) {
+  const { lines, warnings, changed } = found
   let chords
   try {
     chords = await settle(page, label)
@@ -259,7 +264,7 @@ async function check(page, engineName, size, screen, label, shot, marker, markCo
     lines.push(`${engineName} ${label}: ${error.message}`)
     return
   }
-  pages++
+  found.pages++
   if (marker && !chords.chords.some(c => c.name === marker)) lines.push(`${engineName} ${label}: the saved chart is not drawn (no ${marker})`)
   if (markCount !== undefined && chords.marks.length !== markCount) lines.push(`${engineName} ${label}: ${chords.marks.length} unsure marks drawn, expected ${markCount}`)
   const { failures, warnings: phone } = sortOut(size.name, chords.chartPx, problems(chords))
@@ -293,65 +298,78 @@ async function openApp(browser, size, screen, errors, saved) {
   return { context, page }
 }
 
+/** Checks every song on both screens in one engine at one size. */
+async function checkPair(browser, engineName, size) {
+  const found = nothingYet()
+  const { lines } = found
+  for (const screen of ONLY_LICKS ? [] : SCREENS) {
+    const errors = []
+    const { context, page } = await openApp(browser, size, screen, errors)
+    for (let i = 0; i < EXPECTED_SONGS; i++) {
+      const title = await openSong(page, i)
+      const nn = String(i + 1).padStart(2, '0')
+      await check(found, page, engineName, size, screen, `${size.name} ${screen.toLowerCase()} ${nn} ${title}`, `${nn}-${slug(title)}`)
+    }
+    for (const message of errors) lines.push(`${engineName} ${size.name} ${screen.toLowerCase()}: page error: ${message}`)
+    await context.close()
+  }
+  // The Licks view: with Show licks on, every song that has licks, at every size on both screens. No label
+  // may run past its bar or off the screen, and each song must draw some (else Show licks was not on)
+  for (const screen of SCREENS) {
+    const errors = []
+    const { context, page } = await openApp(browser, size, 'Practice', errors)
+    await turnOnLicks(page)
+    await onScreen(page, screen)
+    for (const title of LICK_SONGS) {
+      await openSong(page, title)
+      const label = `${size.name} ${screen.toLowerCase()} licks ${title}`
+      if (!(await page.locator('.band-chart .bar-lick').count())) lines.push(`${engineName} ${label}: no lick labels drawn`)
+      await check(found, page, engineName, size, screen, label, `licks-${slug(title)}`)
+    }
+    for (const message of errors) lines.push(`${engineName} ${size.name} ${screen.toLowerCase()} licks: page error: ${message}`)
+    await context.close()
+  }
+  // The player's own edited charts, as saved (on the iPad, both ways up, in iPad Safari's engine),
+  // and the check's own song with its unsure marks (every size, both engines)
+  for (const screen of ONLY_LICKS ? [] : SCREENS) {
+    const errors = []
+    const { context, page } = await openApp(browser, size, screen, errors, SAVED)
+    if (engineName === 'webkit' && SAVED_SIZES.includes(size.name)) {
+      for (const { title, marker } of SAVED) {
+        await openSong(page, title, WITH_CHECK_SONG)
+        await check(found, page, engineName, size, screen, `${size.name} ${screen.toLowerCase()} saved ${title}`, `saved-${slug(title)}`, marker)
+      }
+    }
+    await openSong(page, CHECK_SONG.title, WITH_CHECK_SONG)
+    await check(found, page, engineName, size, screen, `${size.name} ${screen.toLowerCase()} saved ${CHECK_SONG.title}`, `saved-${slug(CHECK_SONG.title)}`, 'Bbmaj9(#11)/D', CHECK_MARKS)
+    for (const message of errors) lines.push(`${engineName} ${size.name} ${screen.toLowerCase()} saved: page error: ${message}`)
+    await context.close()
+  }
+  return found
+}
+
+const PAIRS = ENGINES.flatMap(([engineName]) => SIZES.map(size => ({ engineName, size })))
+const results = []
+const browsers = {}
 const server = await startServer()
 try {
-  for (const [engineName, engine] of ENGINES) {
-    const browser = await engine.launch()
-    for (const size of ONLY_LICKS ? [] : SIZES) {
-      for (const screen of SCREENS) {
-        const errors = []
-        const { context, page } = await openApp(browser, size, screen, errors)
-        for (let i = 0; i < EXPECTED_SONGS; i++) {
-          const title = await openSong(page, i)
-          const nn = String(i + 1).padStart(2, '0')
-          await check(page, engineName, size, screen, `${size.name} ${screen.toLowerCase()} ${nn} ${title}`, `${nn}-${slug(title)}`)
-        }
-        for (const message of errors) lines.push(`${engineName} ${size.name} ${screen.toLowerCase()}: page error: ${message}`)
-        await context.close()
-      }
+  for (const [engineName, engine] of ENGINES) browsers[engineName] = await engine.launch()
+  let next = 0
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    while (next < PAIRS.length) {
+      const i = next++
+      results[i] = await checkPair(browsers[PAIRS[i].engineName], PAIRS[i].engineName, PAIRS[i].size)
     }
-    // The Licks view: with Show licks on, every song that has licks, at every size on both screens. No label
-    // may run past its bar or off the screen, and each song must draw some (else Show licks was not on)
-    for (const size of SIZES) {
-      for (const screen of SCREENS) {
-        const errors = []
-        const { context, page } = await openApp(browser, size, 'Practice', errors)
-        await turnOnLicks(page)
-        await onScreen(page, screen)
-        for (const title of LICK_SONGS) {
-          await openSong(page, title)
-          const label = `${size.name} ${screen.toLowerCase()} licks ${title}`
-          if (!(await page.locator('.band-chart .bar-lick').count())) lines.push(`${engineName} ${label}: no lick labels drawn`)
-          await check(page, engineName, size, screen, label, `licks-${slug(title)}`)
-        }
-        for (const message of errors) lines.push(`${engineName} ${size.name} ${screen.toLowerCase()} licks: page error: ${message}`)
-        await context.close()
-      }
-    }
-    // The player's own edited charts, as saved (on the iPad, both ways up, in iPad Safari's engine),
-    // and the check's own song with its unsure marks (every size, both engines)
-    for (const size of ONLY_LICKS ? [] : SIZES) {
-      for (const screen of SCREENS) {
-        const errors = []
-        const { context, page } = await openApp(browser, size, screen, errors, SAVED)
-        if (engineName === 'webkit' && SAVED_SIZES.includes(size.name)) {
-          for (const { title, marker } of SAVED) {
-            await openSong(page, title, WITH_CHECK_SONG)
-            await check(page, engineName, size, screen, `${size.name} ${screen.toLowerCase()} saved ${title}`, `saved-${slug(title)}`, marker)
-          }
-        }
-        await openSong(page, CHECK_SONG.title, WITH_CHECK_SONG)
-        await check(page, engineName, size, screen, `${size.name} ${screen.toLowerCase()} saved ${CHECK_SONG.title}`, `saved-${slug(CHECK_SONG.title)}`, 'Bbmaj9(#11)/D', CHECK_MARKS)
-        for (const message of errors) lines.push(`${engineName} ${size.name} ${screen.toLowerCase()} saved: page error: ${message}`)
-        await context.close()
-      }
-    }
-    await browser.close()
-  }
+  }))
 } finally {
+  await Promise.all(Object.values(browsers).map(browser => browser.close()))
   await stopServer(server)
 }
 
+const lines = [...ADDED.skipped.map(({ file, reason }) => `added ${file}: skipped, ${reason}`), ...results.flatMap(found => found.lines)]
+const warnings = results.flatMap(found => found.warnings)
+const changed = results.flatMap(found => found.changed)
+const pages = results.reduce((sum, found) => sum + found.pages, 0)
 mkdirSync(SHOTS, { recursive: true })
 writeFileSync(join(SHOTS, 'hashes.json'), JSON.stringify(hashes, null, 2))
 writeFileSync(join(SHOTS, 'changed.txt'), changed.join('\n') + (changed.length ? '\n' : ''))
