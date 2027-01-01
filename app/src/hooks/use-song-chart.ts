@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useChartView, useStore } from '../store/use-store'
 import { capoFor, shapeKey, shapeSections, shapeShift, simplifyRuleFor, simplifyText } from '../music/chart-view'
 import { hasBars } from '../music/bars'
-import { formMatches } from '../music/form'
+import { formMatches, formToShow } from '../music/form'
 import { letterByName } from '../music/letters'
 import { layOutParts } from '../music/phrases'
 import { openUnsure, type UnsureBar } from '../music/evidence'
@@ -72,7 +72,7 @@ export function useSongChart(song: Song | undefined): SongChart | null {
     const readSections = view.simple ? laidOut.map(sec => ({ ...sec, chords: simplifyText(sec.chords, rule) })) : laidOut
     const bands = readSections.some(s => s.chords.split('\n').some(line => hasBars(line)))
     const unsure = openUnsure(song, songEdits)
-    const form = songEdits?.form ?? song.form ?? []
+    const form = formToShow(songEdits?.form, song.form, readSections)
     const semitones = transposeFor(song, songEdits)
     const capo = capoFor(song, songEdits, view)
     const keyboard = view.instrument === 'keyboard'

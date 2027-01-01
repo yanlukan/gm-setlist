@@ -49,6 +49,17 @@ export function formMatches(form: readonly string[], sections: readonly Section[
   return form.length > 0 && form.every(name => sections.some(s => s.name === name))
 }
 
+/**
+ * The order to show: the player's own, also when they cleared it. Only one
+ * that names a part the chart no longer has (a release renamed them) makes
+ * way for the built-in order, when that one fits: it hid the whole order row.
+ */
+export function formToShow(own: string[] | undefined, builtIn: string[] = [], sections: readonly Section[]): string[] {
+  if (!own) return builtIn
+  const outOfDate = own.length > 0 && !formMatches(own, sections) && formMatches(builtIn, sections)
+  return outOfDate ? builtIn : own
+}
+
 /** The order after a section is renamed: its steps follow, unless another section still has the old name. */
 export function formAfterRename(form: readonly string[], from: string, to: string, sections: readonly Section[]): string[] {
   if (sections.filter(s => s.name === from).length > 1) return [...form]
