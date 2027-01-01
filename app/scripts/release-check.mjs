@@ -2,7 +2,8 @@
 // in WebKit (iPad Safari's engine) and Chromium, and fails on any chord that is too small,
 // crosses its bar, overlaps another chord, is cut off, is off the screen or is out of playing
 // order in a staggered bar, or drawn differently from a bar of its section with the same chords;
-// and on any section wider than its room. With Show licks on it opens every song that has licks, at every
+// and on any section wider than its room. At each size a finger on Next and on Previous must reach that song.
+// With Show licks on it opens every song that has licks, at every
 // size on both screens, and fails on any lick label that runs past its bar or off the screen (Practice moves a
 // label along its bar by its beat, and gives way at the bar's right edge). Then it does the same for the player's edited charts,
 // saved as the app saves them (release-saved.mjs), on the 11-inch iPad in WebKit; and the check's
@@ -233,6 +234,25 @@ async function shows(page, title) {
   throw new Error(`Opened "${title}" from the Songs sheet, but the screen shows "${shown}"`)
 }
 
+/**
+ * A finger in the middle of Next, then of Previous: on a phone Previous's word lay over Next, and Next went
+ * back. From the second song, where both are on.
+ */
+async function tapNextAndPrevious(found, page, label) {
+  const third = await openSong(page, 2)
+  const second = await openSong(page, 1)
+  for (const [button, name, title] of [['.bb-next', 'Next', third], ['.bb-prev', 'Previous', second]]) {
+    const box = await page.locator(button).boundingBox()
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+    try {
+      await shows(page, title)
+    } catch {
+      const shown = (await page.locator('.song-title').first().textContent()).trim()
+      found.lines.push(`${label}: a tap on ${name} shows "${shown}", not "${title}"`)
+    }
+  }
+}
+
 /** Makes the app show this screen. The bottom-bar button is named for the screen it switches TO. */
 async function onScreen(page, screen) {
   await page.waitForSelector('[aria-label^="Switch to "]')
@@ -305,6 +325,7 @@ async function checkPair(browser, engineName, size) {
   for (const screen of ONLY_LICKS ? [] : SCREENS) {
     const errors = []
     const { context, page } = await openApp(browser, size, screen, errors)
+    await tapNextAndPrevious(found, page, `${engineName} ${size.name} ${screen.toLowerCase()}`)
     for (let i = 0; i < EXPECTED_SONGS; i++) {
       const title = await openSong(page, i)
       const nn = String(i + 1).padStart(2, '0')
