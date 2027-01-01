@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { useStore, whenSaved } from '../../store/use-store'
 import {
-  db, resetDb, listSnapshots, saveSongEdits, getSongEdits, getSetlistData, getSongHistory, saveSetlistData, takeSnapshot,
+  db, resetDb, listSnapshots, saveCustomSongs, saveSongEdits, getSongEdits, getSetlistData, getSongHistory, saveSetlistData, takeSnapshot,
 } from '../../store/persistence'
 import { restoreSnapshot } from '../../store/restore-point'
 import { whenHistorySaved } from '../../store/song-history'
@@ -48,6 +48,15 @@ describe('going back to a restore point', () => {
     const notes = DEFAULT_SONGS.find(s => s.title === 'Roxanne')!.notes
     expect((await getSongHistory('Roxanne'))[0]).toMatchObject({ sections: verse('Gm  F'), notes })
     expect((await getSongHistory('Faith'))[0]).toMatchObject({ sections: verse('B  E'), notes: 'New', form: ['Verse'] })
+  })
+
+  it('keeps that a chart had no song order, so bringing it back does not leave it with the other one\'s', async () => {
+    await saveCustomSongs([{ ...DEFAULT_SONGS[0], title: 'Mine', sections: verse('A'), form: undefined }])
+    await saveSongEdits('Mine', { form: ['Verse', 'Verse'] })
+    const id = await point()
+    await saveSongEdits('Mine', { sections: [{ name: 'Intro', chords: 'A  E' }] })
+    await restoreSnapshot(id)
+    expect((await getSongHistory('Mine'))[0]).toMatchObject({ sections: [{ name: 'Intro', chords: 'A  E' }], form: [] })
   })
 
   it('keeps nothing for a chart that stays as it is', async () => {

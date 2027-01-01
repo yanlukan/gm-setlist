@@ -14,7 +14,8 @@ interface Chart { sections: Section[]; notes: string; form?: string[] }
 function chartOf(title: string, edits: SongEdits | undefined, songs: Song[]): Chart | null {
   const song = songs.find(s => s.title === title)
   const sections = edits?.sections ?? song?.sections
-  const chart = { notes: edits?.notes ?? song?.notes ?? '', form: edits?.form ?? song?.form }
+  // No order is kept as an empty one: left out, a version brought back leaves the order that is there
+  const chart = { notes: edits?.notes ?? song?.notes ?? '', form: edits?.form ?? song?.form ?? [] }
   return sections && canBeDrawn({ sections, ...chart }) ? { sections, ...chart } : null
 }
 
