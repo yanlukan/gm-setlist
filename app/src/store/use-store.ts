@@ -52,7 +52,7 @@ export function isReadOnly(): boolean {
   return readOnly
 }
 
-const sayNotSaved = (label: string) => notSaved(label, message => useStore.getState().showToast(message))
+const sayNotSaved = (label: string) => notSaved(label, (...line) => useStore.getState().showToast(...line))
 
 /** Edits being written right now, and the songs whose last write failed. */
 let pendingSaves = 0
@@ -256,7 +256,7 @@ export interface StoreState extends ViewSettings, ShapeSettings, SetNavigation {
   restoreGigOrder: () => void
   /** A short confirmation shown at the bottom of the screen, e.g. "Copied". */
   toast: string | null
-  showToast: (message: string) => void
+  showToast: (message: string, ms?: number) => void
   loadFailed: boolean
   /** Whether the player's edits are safely written: shown while editing. */
   saveStatus: 'saved' | 'saving' | 'failed' | 'readonly'
@@ -679,10 +679,10 @@ export const useStore = create<StoreState>((set, get) => ({
     get().goToSong(0)
   },
 
-  showToast: (message: string) => {
+  showToast: (message: string, ms = 2500) => {
     clearTimeout(toastTimer)
     set({ toast: message })
-    toastTimer = setTimeout(() => set({ toast: null }), 2500)
+    toastTimer = setTimeout(() => set({ toast: null }), ms)
   },
 
   hydrate: async () => {
