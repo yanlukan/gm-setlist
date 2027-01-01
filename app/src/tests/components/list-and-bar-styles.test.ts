@@ -44,3 +44,53 @@ describe('the Next button', () => {
     expect(rule(bar, '.bb-next.is-return')).toContain('background: #f59e0b;')
   })
 })
+
+describe('the bar on a phone', () => {
+  // Measured 2027-01-01 at 390, 402 and 440 px in both engines: Previous and Next were 18 px wide and
+  // Previous's word lay over Next, so a tap on Next went to the song before
+  const phone = (): string => {
+    const bar = css('bottom-bar.css')
+    const start = bar.indexOf('@media (max-width: 599px) {')
+    expect(start).toBeGreaterThanOrEqual(0)
+    return bar.slice(start, bar.indexOf('\n}', start))
+  }
+
+  it('leaves Previous and Next their arrows only, so no word can lie over the other button', () => {
+    expect(phone()).toMatch(/\.bb-text, \.bb-count, \.bb-spacer \{ display: none; \}/)
+  })
+
+  it('keeps every button a finger wide', () => {
+    expect(rule(phone(), '.bb-btn')).toContain('min-width: 44px;')
+    expect(rule(phone(), '.bb-prev, .bb-next')).toContain('min-width: 44px;')
+  })
+})
+
+describe('the sound named in Next', () => {
+  // On an iPad upright CHORUS CLEAN broke over two lines and pushed NEXT out of the button
+  it('stays on one line inside the button', () => {
+    const meta = rule(css('bottom-bar.css'), '.bb-meta')
+    expect(meta).toContain('white-space: nowrap;')
+    expect(meta).toContain('overflow: hidden;')
+  })
+})
+
+describe('the Setlists sheet on an iPad', () => {
+  // A whole set shows without scrolling, as in the Songs sheet
+  const block = (query: string): string => {
+    const sheets = css('sheets.css')
+    const start = sheets.indexOf(query)
+    expect(start, query).toBeGreaterThanOrEqual(0)
+    return sheets.slice(start, sheets.indexOf('\n}', start))
+  }
+
+  it('upright, puts the lists in a row above the songs, which get the full width', () => {
+    const upright = block('@media (orientation: portrait) and (min-width: 600px) and (max-width: 900px) {')
+    expect(rule(upright, '.setlists-sheet')).toContain('grid-template-columns: 1fr;')
+    expect(rule(upright, '.lists-col')).toContain('flex-wrap: wrap;')
+  })
+
+  it('on its side, leaves the songs room for three columns', () => {
+    const side = block('@media (orientation: landscape) and (min-width: 1100px) {')
+    expect(rule(side, '.setlists-sheet')).toContain('grid-template-columns: 190px 1fr;')
+  })
+})

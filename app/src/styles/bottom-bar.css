@@ -37,14 +37,29 @@
 .bb-text { display: flex; flex-direction: column; min-width: 0; text-align: left; line-height: 1.15; }
 .bb-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
 .bb-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.bb-meta { display: flex; gap: 8px; font-size: 12px; font-weight: 500; opacity: 0.85; }
+/* One line, always: a sound's name that broke over two pushed NEXT out of the button */
+.bb-meta { display: flex; gap: 8px; overflow: hidden; font-size: 12px; font-weight: 500; white-space: nowrap; opacity: 0.85; }
+/* Where the whole name cannot fit, its memory number stays and the name ends in dots */
+.bb-key { flex: none; }
+.bb-preset { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .bb-count { color: var(--text-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
 .bb-spacer { flex: 0 0 8px; }
 
+/* An iPad upright has just room for the longest sound name on Stage */
+@media (min-width: 600px) and (max-width: 900px) {
+  .bb-prev, .bb-next { padding: 0 8px; }
+  .bb-meta { gap: 5px; }
+}
+
 @media (max-width: 599px) {
   .bb-title, .bb-key, .bb-preset { display: none; }
-  .bb-btn { padding: 0 8px; }
-  /* A phone's bar is as it was: Next takes the larger share of the little room left */
+  /* No room for words in Previous and Next: squeezed to 18 px, Previous's word lay over Next and a
+     tap on Next went to the song before. Their arrows stay, and each is a finger wide */
+  .bb-text, .bb-count, .bb-spacer { display: none; }
+  .bottom-bar { gap: 4px; }
+  .bb-btn { min-width: 44px; padding: 0 5px; font-size: 13px; }
+  .bb-prev, .bb-next { min-width: 44px; justify-content: center; }
+  /* Next takes the larger share of the little room left */
   .bb-next { flex-grow: 1.6; }
 }
 

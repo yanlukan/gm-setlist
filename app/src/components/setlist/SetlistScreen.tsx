@@ -173,6 +173,8 @@ export function SetlistScreen({ onClose }: SetlistScreenProps) {
             if (position >= 0) {
               goToSong(position)
               useStore.setState({ editMode: true })
+              // The sheet this screen was opened from would lie over the chord keyboard
+              useStore.getState().closeSheet()
             }
           }}
         />
