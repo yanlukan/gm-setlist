@@ -53,8 +53,8 @@ describe('text on Practice can be read', () => {
 
   it('takes those marks from the theme, not from a fixed colour', () => {
     expect(rule('stage.css', '.song-cue')).toContain('color: var(--cue);')
-    expect(rule('layout.css', '.tb-save.is-saved')).toContain('color: var(--success);')
-    expect(rule('layout.css', '.capo-fret-tip')).toContain('color: var(--success);')
+    expect(rule('editor.css', '.tb-save.is-saved')).toContain('color: var(--success);')
+    expect(rule('editor.css', '.capo-fret-tip')).toContain('color: var(--success);')
     expect(rule('practice.css', '.setup-btn.is-moved')).toContain('color: var(--warn);')
     expect(rule('sheets.css', '.facts-capo')).toContain('color: var(--warn);')
     expect(rule('practice.css', '.chart-chord-tap.is-picked')).toContain('color: var(--cue);')
@@ -63,9 +63,9 @@ describe('text on Practice can be read', () => {
 
   it.each([
     ['layout.css', '.songgrid-close'],
-    ['layout.css', '.hist-restore'],
-    ['layout.css', '.ck-tab.is-selected'],
-    ['layout.css', '.ce-chord.is-selected'],
+    ['editor.css', '.hist-restore'],
+    ['editor.css', '.ck-tab.is-selected'],
+    ['editor.css', '.ce-chord.is-selected'],
   ])('%s: the words on the blue %s are the ground colour, not white', (file, selector) => {
     expect(rule(file, selector)).toContain('color: var(--bg);')
     expect(contrast(DARK['--accent'], DARK['--bg'])).toBeGreaterThanOrEqual(LIMIT)
