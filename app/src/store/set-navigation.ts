@@ -1,5 +1,6 @@
 import type { StoreApi } from 'zustand'
 import { getSetting, saveSetting } from './persistence'
+import { setSongsOf } from './shown-song'
 import type { StoreState } from './use-store'
 
 type Set = StoreApi<StoreState>['setState']
@@ -24,6 +25,33 @@ export interface SetNavigation {
 export function clampIndex(index: number, length: number): number {
   if (length <= 0) return 0
   return Math.max(0, Math.min(index, length - 1))
+}
+
+/** Where a list's song went after the list changed, or what now stands in its place if it is gone. */
+function placeAfter(before: string[], after: string[], index: number): number {
+  const title = before[index]
+  if (after[index] === title) return index
+  const at = after.indexOf(title)
+  return at >= 0 ? at : clampIndex(index, after.length)
+}
+
+/**
+ * A change to the lists (or to the player's own songs), with every place moved
+ * along with its song. Places are numbers: kept as they were, removing song 2
+ * put song 7 on screen in place of song 6.
+ */
+export function keepPlaces(
+  state: StoreState,
+  change: Pick<StoreState, 'setlistData'> & Partial<StoreState>,
+): Partial<StoreState> {
+  const next = { ...state, ...change }
+  const { activeId } = next.setlistData
+  const titles = (from: StoreState, id: string) => setSongsOf(from, id).map(song => song.title)
+  const places = Object.fromEntries(
+    Object.entries({ ...state.places, [activeId]: state.currentIndex })
+      .map(([id, index]) => [id, placeAfter(titles(state, id), titles(next, id), index)]),
+  )
+  return { ...change, places, currentIndex: places[activeId] }
 }
 
 export function savePlaces(places: Places, canSave: boolean): void {

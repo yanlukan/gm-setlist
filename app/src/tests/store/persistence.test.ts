@@ -153,3 +153,28 @@ describe('your own shapes in a backup', () => {
     expect(validateBackup({ version: 1, ownShapes: null })).toBeNull()
   })
 })
+
+describe('a chart in a backup', () => {
+  const song = (edit: object) => validateBackup({ version: 1, songEdits: [{ title: 'Faith', ...edit }] })
+  const own = (more: object) => validateBackup({ version: 1, customSongs: [{ title: 'Our Song', sections: [], ...more }] })
+
+  it.each([
+    ['sections that are text', { sections: 'x' }],
+    ['a section without chords', { sections: [{ name: 'Verse' }] }],
+    ['a section without a name', { sections: [{ chords: 'B' }] }],
+    ['an empty section', { sections: [null] }],
+    ['a song order that is text', { form: 'Verse' }],
+    ['a song order of numbers', { form: [1, 2] }],
+    ['notes that are not text', { notes: 5 }],
+  ])('is refused with %s: the app could not open with it', (_, broken) => {
+    expect(song(broken)).toBe('The backup file is damaged (song edits).')
+    expect(own(broken)).toBe('The backup file is damaged (songs).')
+  })
+
+  it('is taken without chords of its own, or an order', () => {
+    expect(song({ bpm: 96 })).toBeNull()
+    expect(song({ sections: null, form: null })).toBeNull()
+    expect(song({ sections: [{ name: 'Verse', chords: '', more: 1 }], form: ['Verse'] })).toBeNull()
+    expect(own({})).toBeNull()
+  })
+})

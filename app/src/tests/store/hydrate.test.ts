@@ -1,13 +1,15 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { useStore } from '../../store/use-store'
+import { useStore, whenSaved } from '../../store/use-store'
 import {
-  db, resetDb, saveSetlistData, getSetlistData, listSnapshots, restoreSnapshot,
+  db, resetDb, saveSetlistData, getSetlistData, listSnapshots,
   getCustomSongs, getSongEdits, getSetting, saveSetting,
 } from '../../store/persistence'
+import { restoreSnapshot } from '../../store/restore-point'
 import type { SetlistData } from '../../types'
 import { CRYER_SETLIST, REHEARSAL_SETLIST, GIG_SETLIST_2026 as G } from '../../data/songs'
 
 beforeEach(async () => {
+  await whenSaved() // what a test before this one left to write would land in this one
   resetDb()
   const database = await db()
   const tx = database.transaction(

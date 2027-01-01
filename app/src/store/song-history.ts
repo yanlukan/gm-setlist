@@ -1,4 +1,4 @@
-import { getSongHistory, saveSongHistory } from './persistence'
+import { readSongHistory, saveSongHistory } from './persistence'
 import { sameSections } from '../music/chart-edits'
 import { sameForm } from '../music/form'
 import type { Section } from '../types'
@@ -33,10 +33,11 @@ export function keepVersion(
   const at = Date.now()
   queue = queue
     .then(async () => {
-      const versions = await getSongHistory(title)
+      const versions = await readSongHistory(title)
       const newest = versions[0]
       if (newest && sameSections(newest.sections, chart.sections) && newest.notes === chart.notes && sameForm(newest.form, chart.form)) return
-      if (!force && newest && at - newest.at < VERSION_GAP_MS) return
+      // Either side of now: a version dated ahead (the clock was wrong then) must not stop new ones
+      if (!force && newest && Math.abs(at - newest.at) < VERSION_GAP_MS) return
       const next = [{ at, reason, sections: chart.sections, notes: chart.notes, ...(chart.form ? { form: chart.form } : {}) }, ...versions]
       await saveSongHistory(title, next.slice(0, VERSIONS_KEPT))
     })

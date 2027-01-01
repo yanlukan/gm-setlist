@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { openDB } from 'idb'
 // @ts-expect-error -- the project has no Node types; the tests only ever run under Node
 import { readFileSync } from 'node:fs'
-import { useStore } from '../../store/use-store'
+import { useStore, whenSaved } from '../../store/use-store'
 import {
   db, resetDb, exportAllData, importAllData, getSongHistory, listSnapshots, getSetlistData, getSetting,
 } from '../../store/persistence'
@@ -22,6 +22,7 @@ import backup from './fixtures/backup-4.2.8.json'
 const STORES = ['songEdits', 'setlists', 'customSongs', 'settings', 'snapshots'] as const
 
 async function wipe() {
+  await whenSaved() // what a test before this one left to write would land in this one
   resetDb()
   const d = await db()
   const tx = d.transaction([...STORES], 'readwrite')
@@ -121,11 +122,11 @@ describe('a 4.2.8 device opened by the reworked app, no backup used', () => {
     expect(await getSongHistory(title)).toEqual(device.settings[`history:${title}`])
     await opened()
     expect((await listSnapshots()).map(x => x.reason).sort()).toEqual(
-      [`add ${CRYER_SETLIST.name}`, 'before import', 'switch setlist'],
+      [`add ${CRYER_SETLIST.name}`, 'before import'],
     )
   })
 
-  it('writes nothing over what 4.2.8 saved: it only adds the new setlist, behind restore points', async () => {
+  it('writes nothing over what 4.2.8 saved: it only adds the new setlist, behind a restore point', async () => {
     await seedDevice()
     const before = await dump() as Record<string, [unknown, unknown][]>
     await useStore.getState().hydrate()
@@ -138,9 +139,9 @@ describe('a 4.2.8 device opened by the reworked app, no backup used', () => {
     const lists = (await getSetlistData())!.lists
     const { [CRYER_SETLIST.id]: _added, ...own } = lists
     expect(own).toEqual(device.setlists.current.lists)
-    // The restore points 4.2.8 kept are still there, and two came before the change
+    // The restore points 4.2.8 kept are still there, and one came before the change: opening the new list takes none
     expect(after.snapshots.slice(0, before.snapshots.length)).toEqual(before.snapshots)
-    expect(after.snapshots).toHaveLength(before.snapshots.length + 2)
+    expect(after.snapshots).toHaveLength(before.snapshots.length + 1)
   })
 
   it('exports the same backup 4.2.8 exported', async () => {

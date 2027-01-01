@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { useStore } from '../../store/use-store'
+import { useStore, whenSaved } from '../../store/use-store'
 import { db, resetDb, getSetting, saveSetting } from '../../store/persistence'
 import { clampIndex, readPlaces, type Places } from '../../store/set-navigation'
 import { GIG_SETLIST_2026 as G } from '../../data/songs'
@@ -18,6 +18,7 @@ const twoLists = {
 const state = () => useStore.getState()
 
 beforeEach(async () => {
+  await whenSaved() // what a test before this one left to write would land in this one
   resetDb()
   const database = await db()
   for (const store of ['songEdits', 'setlists', 'customSongs', 'settings', 'snapshots'] as const) {
@@ -66,6 +67,70 @@ describe('each list remembers its place', () => {
     await toLand(async () => expect(await getSetting<Places>('places')).toEqual({ default: 7 }))
     state().nextSong()
     await toLand(async () => expect(await getSetting<Places>('places')).toEqual({ default: 8 }))
+  })
+})
+
+describe('changing the running order keeps the song on screen', () => {
+  const shown = () => state().currentSong()?.title
+  const without = (title: string) => G.filter(t => t !== title)
+
+  beforeEach(() => state().goToSong(5))
+
+  it('when a song before it is removed', async () => {
+    state().removeSongFromSetlist('default', G[1])
+    expect(shown()).toBe(G[5])
+    expect(state().places.default).toBe(4)
+    await toLand(async () => expect(await getSetting<Places>('places')).toEqual({ default: 4 }))
+  })
+
+  it('when a song before it is moved below it', async () => {
+    state().reorderSetlistSongs('default', [...without(G[1]), G[1]])
+    expect(shown()).toBe(G[5])
+    expect(state().places.default).toBe(4)
+    await toLand(async () => expect(await getSetting<Places>('places')).toEqual({ default: 4 }))
+  })
+
+  it('when it is itself moved', () => {
+    state().reorderSetlistSongs('default', [G[5], ...without(G[5])])
+    expect(shown()).toBe(G[5])
+    expect(state().currentIndex).toBe(0)
+  })
+
+  it('and shows the one that followed when it is the song removed', () => {
+    state().removeSongFromSetlist('default', G[5])
+    expect(shown()).toBe(G[6])
+  })
+
+  it('and does nothing for a song after it', () => {
+    state().removeSongFromSetlist('default', G[9])
+    expect(shown()).toBe(G[5])
+    expect(state().currentIndex).toBe(5)
+  })
+
+  it('when one of your own songs is deleted, in every list', () => {
+    const jam = { title: 'Encore Jam', artist: 'The band', key: 'A', sections: [{ name: 'Verse', chords: 'A D E' }] } as unknown as Song
+    state().addCustomSong(jam)
+    state().reorderSetlistSongs('default', ['Encore Jam', ...G])
+    useStore.setState({
+      setlistData: { ...state().setlistData, lists: { ...state().setlistData.lists, short: { ...twoLists.lists.short, songTitles: ['Encore Jam', G[20], G[0]] } } },
+      places: { ...state().places, short: 2 },
+    })
+    expect(shown()).toBe(G[5])
+    state().deleteCustomSong('Encore Jam')
+    expect(shown()).toBe(G[5])
+    expect(state().places).toEqual({ default: 5, short: 1 })
+  })
+
+  it('also in a list naming a song this device does not have', () => {
+    state().reorderSetlistSongs('default', ['No Such Song', ...G])
+    expect(shown()).toBe(G[5])
+    state().removeSongFromSetlist('default', G[1])
+    expect(shown()).toBe(G[5])
+  })
+
+  it('leaves the place alone when another list changes', () => {
+    state().removeSongFromSetlist('short', G[0])
+    expect(shown()).toBe(G[5])
   })
 })
 

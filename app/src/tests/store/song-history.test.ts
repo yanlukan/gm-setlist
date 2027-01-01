@@ -15,6 +15,7 @@ beforeEach(async () => {
 })
 afterEach(() => {
   vi.useRealTimers()
+  vi.restoreAllMocks()
 })
 
 describe('earlier versions of a song', () => {
@@ -97,5 +98,26 @@ describe('earlier versions of a song', () => {
     keepVersion('Faith', chart('B  E'), 'Before your changes')
     await whenHistorySaved()
     expect(await getSongHistory('Faith')).toHaveLength(1)
+  })
+
+  it('keeps one after the clock was ahead, instead of waiting for real time to catch up', async () => {
+    vi.setSystemTime(start + 365 * 24 * 60 * 60 * 1000)
+    keepVersion('Faith', chart('B'), 'Before your changes')
+    vi.setSystemTime(start) // the iPad's date is put right
+    keepVersion('Faith', chart('B  E'), 'Before your changes')
+    await whenHistorySaved()
+    expect((await getSongHistory('Faith')).map(v => v.sections[0].chords)).toEqual(['B  E', 'B'])
+  })
+
+  it('a history that cannot be read is never written over with a single version', async () => {
+    keepVersion('Faith', chart('B'), 'Before your changes')
+    await whenHistorySaved()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const get = vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementation(() => { throw new Error('read failed') })
+    vi.setSystemTime(start + VERSION_GAP_MS * 2)
+    keepVersion('Faith', chart('B  E'), 'Before your changes')
+    await whenHistorySaved()
+    get.mockRestore()
+    expect((await getSongHistory('Faith')).map(v => v.sections[0].chords)).toEqual(['B'])
   })
 })

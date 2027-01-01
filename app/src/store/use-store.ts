@@ -10,10 +10,11 @@ import { sameForm } from '../music/form'
 import { MAX_CAPO, type ChartView } from '../music/chart-view'
 import { setOwnShapes, type Guitar } from '../music/voicings'
 import { keepVersion } from './song-history'
+import { notSaved } from './not-saved'
 import { readViewSettings, viewSettings, type ViewSettings } from './view-settings'
 import { shapeSettings, type ShapeSettings } from './own-shapes'
 import { setSongsOf, shownSongOf } from './shown-song'
-import { clampIndex, readPlaces, savePlaces, setNavigation, type Places, type SetNavigation } from './set-navigation'
+import { clampIndex, keepPlaces, readPlaces, savePlaces, setNavigation, type Places, type SetNavigation } from './set-navigation'
 import {
   saveSongEdits,
   getSongEdits,
@@ -51,6 +52,8 @@ export function isReadOnly(): boolean {
   return readOnly
 }
 
+const sayNotSaved = (label: string) => notSaved(label, message => useStore.getState().showToast(message))
+
 /** Edits being written right now, and the songs whose last write failed. */
 let pendingSaves = 0
 const failedSaves = new Set<string>()
@@ -66,8 +69,10 @@ function track(title: string, write: Promise<unknown>): void {
   write
     .then(() => { failedSaves.delete(title) })
     .catch(e => {
-      console.warn('saving edits failed:', e)
       failedSaves.add(title)
+      // While editing, "Not saved!" stands beside Done. A tempo or a capo is set elsewhere.
+      if (useStore.getState().editMode) console.warn('saving edits failed:', e)
+      else sayNotSaved('saving edits')(e)
     })
     .finally(() => {
       pendingSaves--
@@ -126,11 +131,24 @@ let writeQueue: Promise<unknown> = Promise.resolve()
  * restore point is always captured before anything it protects is written.
  */
 function persistAfterSnapshot(previous: SetlistData, reason: string, writes: () => Promise<unknown>): void {
+  persistInTurn(reason, () => takeSnapshot(reason, previous).then(writes))
+}
+
+/** The same queue without a restore point, for a change that takes nothing away. */
+function persistInTurn(reason: string, writes: () => Promise<unknown>): void {
   if (readOnly) return
-  writeQueue = writeQueue
-    .then(() => takeSnapshot(reason, previous))
-    .then(writes)
-    .catch(e => console.warn(`${reason} failed:`, e))
+  writeQueue = writeQueue.then(writes).catch(sayNotSaved(reason))
+}
+
+/** Resolves once every change made so far is written, or has failed. */
+export async function whenSaved(): Promise<void> {
+  // A change goes on screen just before its write begins: let it begin. Most
+  // writes are then in line in the database itself, ahead of anything read next.
+  await new Promise(resolve => setTimeout(resolve))
+  for (let seen: unknown; seen !== writeQueue;) {
+    seen = writeQueue
+    await seen
+  }
 }
 
 function persistSetlist(previous: SetlistData, next: SetlistData, reason: string): void {
@@ -468,7 +486,6 @@ export const useStore = create<StoreState>((set, get) => ({
 
   // Setlist actions
   setActiveSetlist: (id: string) => {
-    const previous = get().setlistData
     set(state => ({
       setlistData: { ...state.setlistData, activeId: id },
       // Each list opens where the player left it; the list being left keeps its place
@@ -476,7 +493,10 @@ export const useStore = create<StoreState>((set, get) => ({
       places: { ...state.places, [state.setlistData.activeId]: state.currentIndex },
       extra: null,
     }))
-    persistSetlist(previous, get().setlistData, 'switch setlist')
+    // No restore point: only which list is open changes, and thirty switches
+    // would push out every real one, like "before import".
+    const next = get().setlistData
+    persistInTurn('switch setlist', () => saveSetlistData(next))
     savePlaces(get().places, !readOnly)
   },
 
@@ -531,7 +551,7 @@ export const useStore = create<StoreState>((set, get) => ({
 
   reorderSetlistSongs: (id: string, songTitles: string[]) => {
     const previous = get().setlistData
-    set(state => ({
+    set(state => keepPlaces(state, {
       setlistData: {
         ...state.setlistData,
         lists: {
@@ -541,6 +561,7 @@ export const useStore = create<StoreState>((set, get) => ({
       },
     }))
     persistSetlist(previous, get().setlistData, 'reorder songs')
+    savePlaces(get().places, !readOnly)
   },
 
   addSongToSetlist: (id: string, songTitle: string) => {
@@ -566,7 +587,7 @@ export const useStore = create<StoreState>((set, get) => ({
     set(state => {
       const list = state.setlistData.lists[id]
       if (!list) return state
-      return {
+      return keepPlaces(state, {
         setlistData: {
           ...state.setlistData,
           lists: {
@@ -574,12 +595,10 @@ export const useStore = create<StoreState>((set, get) => ({
             [id]: { ...list, songTitles: list.songTitles.filter(t => t !== songTitle) },
           },
         },
-        ...(id === state.setlistData.activeId && {
-          currentIndex: clampIndex(state.currentIndex, list.songTitles.length - 1),
-        }),
-      }
+      })
     })
     persistSetlist(previous, get().setlistData, 'remove song')
+    savePlaces(get().places, !readOnly)
   },
 
   /** Copy a setlist (e.g. to cut it down for another venue) and switch to the copy. */
@@ -613,13 +632,12 @@ export const useStore = create<StoreState>((set, get) => ({
         ]),
       )
       const { [title]: _, ...otherEdits } = state.edits
-      return {
+      return keepPlaces(state, {
         customSongs: state.customSongs.filter(song => song.title !== title),
         setlistData: { ...state.setlistData, lists },
         edits: otherEdits,
-        currentIndex: clampIndex(state.currentIndex, lists[state.setlistData.activeId]?.songTitles.length ?? 0),
         extra: state.extra?.title === title ? null : state.extra,
-      }
+      })
     })
     const { setlistData, customSongs } = get()
     persistAfterSnapshot(previous, `delete song ${title}`, async () => {
@@ -627,6 +645,7 @@ export const useStore = create<StoreState>((set, get) => ({
       await saveCustomSongs(customSongs)
       await deleteSongEdits(title)
     })
+    savePlaces(get().places, !readOnly)
   },
 
   // Other actions
@@ -635,7 +654,7 @@ export const useStore = create<StoreState>((set, get) => ({
     // everywhere (lookups, edits and setlists all go by title).
     if (get().allSongs().some(s => s.title.toLowerCase() === song.title.toLowerCase())) return false
     set(state => ({ customSongs: [...state.customSongs, song] }))
-    if (!readOnly) saveCustomSongs(get().customSongs).catch(e => console.warn('saveCustomSongs failed:', e))
+    if (!readOnly) saveCustomSongs(get().customSongs).catch(sayNotSaved('saveCustomSongs'))
     return true
   },
 

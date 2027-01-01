@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { listSnapshots, restoreSnapshot } from '../../store/persistence'
+import { listSnapshots } from '../../store/persistence'
+import { restoreSnapshot } from '../../store/restore-point'
 import type { Snapshot } from '../../types'
 
 /**
@@ -16,7 +17,7 @@ export function RestoreModal({ onClose }: { onClose: () => void }) {
   }, [])
 
   const restore = async (snap: Snapshot) => {
-    if (!confirm(`Restore "${snap.reason}" from ${formatWhen(snap.at)}?\n\nYour current data is saved as a restore point first.`)) return
+    if (!confirm(`Restore "${snap.reason}" from ${formatWhen(snap.at)}?\n\nSetlists, charts, notes and your own songs all go back to how they were then. Your current data is saved as a restore point first, and charts changed since are kept under Earlier versions.`)) return
     setBusy(true)
     try {
       await restoreSnapshot(snap.id)

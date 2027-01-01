@@ -1,6 +1,7 @@
 import type { StoreApi } from 'zustand'
 import { parseShapeText } from '../music/own-shapes'
 import { chordNotes, setOwnShapes, shapeText } from '../music/voicings'
+import { notSaved } from './not-saved'
 import { saveSelectedVoicings, saveSetting } from './persistence'
 import type { StoreState } from './use-store'
 
@@ -26,7 +27,7 @@ type Get = StoreApi<StoreState>['getState']
 
 export function shapeSettings(set: Set, get: Get, canSave: () => boolean): ShapeSettings {
   const persist = (label: string, write: () => Promise<unknown>) => {
-    if (canSave()) write().catch(e => console.warn(`${label} failed:`, e))
+    if (canSave()) write().catch(notSaved(label, get().showToast))
   }
   const keepOwn = (ownShapes: Record<string, string[]>) => {
     set({ ownShapes })

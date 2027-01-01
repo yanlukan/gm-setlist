@@ -1,124 +1,87 @@
-import { openDB, type IDBPDatabase } from 'idb'
+import type { IDBPDatabase } from 'idb'
 import type { Song, SongEdits, SongVersion, SetlistData, Snapshot, Theme } from '../types'
+import { withDb } from './database'
 
-const DB_NAME = 'playbook'
-const DB_VERSION = 2
 /** How many auto-snapshots to keep. Roughly a week of heavy editing. */
 const MAX_SNAPSHOTS = 30
 
-let dbPromise: Promise<IDBPDatabase> | null = null
-
-export function db(): Promise<IDBPDatabase> {
-  // Cache the PROMISE, not the resolved value: concurrent callers during the
-  // first open would otherwise each start their own openDB and race.
-  if (dbPromise) return dbPromise
-  dbPromise = openDB(DB_NAME, DB_VERSION, {
-    upgrade(db, oldVersion) {
-      if (oldVersion < 1) {
-        db.createObjectStore('songEdits', { keyPath: 'title' })
-        db.createObjectStore('setlists')
-        db.createObjectStore('customSongs')
-        db.createObjectStore('settings')
-      }
-      if (oldVersion < 2) {
-        db.createObjectStore('snapshots', { keyPath: 'id', autoIncrement: true })
-      }
-    },
-  })
-  return dbPromise
-}
-
-export function resetDb(): void {
-  const pending = dbPromise
-  dbPromise = null
-  if (pending) pending.then(d => d.close()).catch(() => {})
-}
+export { db, resetDb } from './database'
 
 export async function saveSongEdits(title: string, edits: SongEdits): Promise<void> {
-  const d = await db()
-  await d.put('songEdits', { title, ...edits })
+  await withDb(d => d.put('songEdits', { title, ...edits }))
 }
 
 export async function getSongEdits(title: string): Promise<SongEdits | undefined> {
-  const d = await db()
-  const result = await d.get('songEdits', title)
+  const result = await withDb(d => d.get('songEdits', title))
   if (!result) return undefined
   const { title: _, ...edits } = result
   return edits as SongEdits
 }
 
 export async function deleteSongEdits(title: string): Promise<void> {
-  const d = await db()
-  await d.delete('songEdits', title)
+  await withDb(d => d.delete('songEdits', title))
 }
 
 // Earlier versions of each song. They live in the settings store under a key
 // of their own, so keeping them needs no change to the database itself.
 const historyKey = (title: string) => `history:${title}`
 
+/** Fails when it cannot be read: adding to "none" would write over the versions that are there. */
+export async function readSongHistory(title: string): Promise<SongVersion[]> {
+  return ((await withDb(d => d.get('settings', historyKey(title)))) as SongVersion[] | undefined) ?? []
+}
+
 export async function getSongHistory(title: string): Promise<SongVersion[]> {
   try {
-    const d = await db()
-    return ((await d.get('settings', historyKey(title))) as SongVersion[] | undefined) ?? []
+    return await readSongHistory(title)
   } catch {
     return []
   }
 }
 
 export async function saveSongHistory(title: string, versions: SongVersion[]): Promise<void> {
-  const d = await db()
-  await d.put('settings', versions, historyKey(title))
+  await withDb(d => d.put('settings', versions, historyKey(title)))
 }
 
 export async function saveSetlistData(data: SetlistData): Promise<void> {
-  const d = await db()
-  await d.put('setlists', data, 'current')
+  await withDb(d => d.put('setlists', data, 'current'))
 }
 
 export async function getSetlistData(): Promise<SetlistData | undefined> {
-  const d = await db()
-  return d.get('setlists', 'current')
+  return withDb(d => d.get('setlists', 'current'))
 }
 
 export async function saveCustomSongs(songs: Song[]): Promise<void> {
-  const d = await db()
-  await d.put('customSongs', songs, 'all')
+  await withDb(d => d.put('customSongs', songs, 'all'))
 }
 
 export async function getCustomSongs(): Promise<Song[]> {
-  const d = await db()
-  return (await d.get('customSongs', 'all')) ?? []
+  return (await withDb(d => d.get('customSongs', 'all'))) ?? []
 }
 
 export async function saveTheme(theme: Theme): Promise<void> {
-  const d = await db()
-  await d.put('settings', theme, 'theme')
+  await withDb(d => d.put('settings', theme, 'theme'))
 }
 
 export async function getTheme(): Promise<Theme | undefined> {
-  const d = await db()
-  return d.get('settings', 'theme')
+  return withDb(d => d.get('settings', 'theme'))
 }
 
 /** Small UI preferences that should survive a relaunch. */
 export async function saveSetting(key: string, value: unknown): Promise<void> {
-  const d = await db()
-  await d.put('settings', value, key)
+  await withDb(d => d.put('settings', value, key))
 }
 
 export async function getSetting<T>(key: string): Promise<T | undefined> {
-  const d = await db()
-  return d.get('settings', key)
+  return withDb(d => d.get('settings', key))
 }
 
 export async function saveSelectedVoicings(voicings: Record<string, number>): Promise<void> {
-  const d = await db()
-  await d.put('settings', voicings, 'selectedVoicings')
+  await withDb(d => d.put('settings', voicings, 'selectedVoicings'))
 }
 
 export async function getSelectedVoicings(): Promise<Record<string, number> | undefined> {
-  const d = await db()
-  return d.get('settings', 'selectedVoicings')
+  return withDb(d => d.get('settings', 'selectedVoicings'))
 }
 
 // ---- Automatic snapshots ----
@@ -127,6 +90,10 @@ export async function getSelectedVoicings(): Promise<Record<string, number> | un
 // took hours to build and the thing that was lost at the gig, so they get a
 // rolling undo history that survives reloads and bad edits.
 
+/** What an import or a restore says when it stopped because there would be no way back. */
+export const NO_RESTORE_POINT = 'Could not keep a restore point first (the storage may be full), so nothing was changed.'
+
+/** True once the restore point is written. A change that replaces everything must not go ahead on false. */
 export async function takeSnapshot(
   reason: string,
   /**
@@ -135,7 +102,7 @@ export async function takeSnapshot(
    * which would silently store a snapshot that restores to the wrong thing.
    */
   setlistsOverride?: SetlistData,
-): Promise<void> {
+): Promise<boolean> {
   try {
     const payload =
       setlistsOverride === undefined
@@ -144,46 +111,45 @@ export async function takeSnapshot(
             ...JSON.parse(await exportAllData()),
             setlists: setlistsOverride,
           })
-    const d = await db()
-    await d.add('snapshots', { at: new Date().toISOString(), reason, payload })
-    // Trim oldest beyond MAX_SNAPSHOTS
-    const keys = await d.getAllKeys('snapshots')
-    if (keys.length > MAX_SNAPSHOTS) {
-      const tx = d.transaction('snapshots', 'readwrite')
-      for (const k of keys.slice(0, keys.length - MAX_SNAPSHOTS)) {
-        await tx.store.delete(k)
-      }
-      await tx.done
-    }
+    await withDb(d => d.add('snapshots', { at: new Date().toISOString(), reason, payload }))
   } catch (e) {
     // A snapshot must never break the write it was protecting.
     console.warn('Snapshot failed:', e)
+    return false
   }
+  await trimSnapshots().catch(e => console.warn('trimming restore points failed:', e))
+  return true
+}
+
+/** Let the oldest restore points beyond MAX_SNAPSHOTS go. */
+async function trimSnapshots(): Promise<void> {
+  await withDb(async d => {
+    const keys = await d.getAllKeys('snapshots')
+    if (keys.length <= MAX_SNAPSHOTS) return
+    const tx = d.transaction('snapshots', 'readwrite')
+    for (const k of keys.slice(0, keys.length - MAX_SNAPSHOTS)) {
+      await tx.store.delete(k)
+    }
+    await tx.done
+  })
 }
 
 export async function listSnapshots(): Promise<Snapshot[]> {
   try {
-    const d = await db()
-    const all = (await d.getAll('snapshots')) as Snapshot[]
+    const all = (await withDb(d => d.getAll('snapshots'))) as Snapshot[]
     return all.sort((a, b) => b.id - a.id)
   } catch {
     return []
   }
 }
 
-export async function restoreSnapshot(id: number): Promise<void> {
-  const d = await db()
-  const snap = (await d.get('snapshots', id)) as Snapshot | undefined
-  if (!snap) throw new Error('Snapshot not found')
-  // Snapshot the current state first, so restoring is itself undoable.
-  await takeSnapshot('before restore')
-  await importAllData(snap.payload)
-}
-
 // ---- Export / Import all data ----
 
-export async function exportAllData(): Promise<string> {
-  const d = await db()
+export function exportAllData(): Promise<string> {
+  return withDb(readAllData)
+}
+
+async function readAllData(d: IDBPDatabase): Promise<string> {
   const allEdits = await d.getAll('songEdits')
   const setlists = await d.get('setlists', 'current')
   const customSongs = await d.get('customSongs', 'all')
@@ -204,6 +170,20 @@ export async function exportAllData(): Promise<string> {
   return JSON.stringify(backup, null, 2)
 }
 
+interface SavedChart { title?: unknown; sections?: unknown; form?: unknown; notes?: unknown }
+
+/**
+ * Whether a saved chart, its order and its notes are of the kind the app can
+ * draw; anything else would stop the app at every launch. What is missing is
+ * fine: restore points and older backups leave things out.
+ */
+export function canBeDrawn({ sections, form, notes }: SavedChart): boolean {
+  return (sections == null || (Array.isArray(sections)
+      && sections.every(s => !!s && typeof s.name === 'string' && typeof s.chords === 'string')))
+    && (form == null || (Array.isArray(form) && form.every(name => typeof name === 'string')))
+    && (notes == null || typeof notes === 'string')
+}
+
 /**
  * Checks a backup's shape before anything is written, so a wrong or damaged
  * file is refused outright instead of half-replacing the user's data.
@@ -215,7 +195,7 @@ export function validateBackup(backup: any): string | null {
 
   if (backup.songEdits !== undefined) {
     if (!Array.isArray(backup.songEdits)) return 'The backup file is damaged (song edits).'
-    if (backup.songEdits.some((e: { title?: unknown } | null) => !e || typeof e.title !== 'string')) {
+    if (backup.songEdits.some((e: SavedChart | null) => !e || typeof e.title !== 'string' || !canBeDrawn(e))) {
       return 'The backup file is damaged (song edits).'
     }
   }
@@ -235,8 +215,8 @@ export function validateBackup(backup: any): string | null {
 
   if (backup.customSongs !== undefined) {
     if (!Array.isArray(backup.customSongs)) return 'The backup file is damaged (songs).'
-    if (backup.customSongs.some((song: { title?: unknown; sections?: unknown } | null) =>
-      !song || typeof song.title !== 'string' || !Array.isArray(song.sections))) {
+    if (backup.customSongs.some((song: SavedChart | null) =>
+      !song || typeof song.title !== 'string' || !Array.isArray(song.sections) || !canBeDrawn(song))) {
       return 'The backup file is damaged (songs).'
     }
   }
@@ -261,8 +241,10 @@ export async function importAllData(json: string): Promise<void> {
   const problem = validateBackup(backup)
   if (problem) throw new Error(problem)
 
-  const d = await db()
+  await withDb(d => writeAllData(d, backup))
+}
 
+async function writeAllData(d: IDBPDatabase, backup: any): Promise<void> {
   // Song edits
   if (Array.isArray(backup.songEdits)) {
     const tx = d.transaction('songEdits', 'readwrite')
