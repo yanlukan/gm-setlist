@@ -4,6 +4,13 @@ import { APP_VERSION } from '../version'
 /** How often an open app asks whether a newer version is out. */
 const CHECK_EVERY_MS = 30 * 60 * 1000
 
+/**
+ * A site that has not answered by now counts as not reached. On Wi-Fi that
+ * leads nowhere a request waits for minutes, and the service worker lets this
+ * one through untouched, so nothing else would end it.
+ */
+const GIVE_UP_MS = 8000
+
 export interface UpdateState {
   /** The newest version published, once a check has answered. */
   latest: string | null
@@ -38,8 +45,10 @@ export type CheckResult = 'newer' | 'newest' | 'unreachable'
  * build). Offline or failing, it changes nothing: the app keeps working.
  */
 export async function checkForUpdate(): Promise<CheckResult> {
+  const waiting = new AbortController()
+  const giveUp = setTimeout(() => waiting.abort(), GIVE_UP_MS)
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}version.json`, { cache: 'no-store' })
+    const response = await fetch(`${import.meta.env.BASE_URL}version.json`, { cache: 'no-store', signal: waiting.signal })
     if (!response.ok) return 'unreachable'
     const { version } = (await response.json()) as { version?: unknown }
     if (typeof version !== 'string') return 'unreachable'
@@ -48,6 +57,8 @@ export async function checkForUpdate(): Promise<CheckResult> {
   } catch {
     // Offline or the site is down: try again later
     return 'unreachable'
+  } finally {
+    clearTimeout(giveUp)
   }
 }
 

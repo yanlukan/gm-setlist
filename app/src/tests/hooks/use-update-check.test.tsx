@@ -54,6 +54,24 @@ describe('the update bar', () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 
+  it('gives up on a site that never answers, and says it was not reached', async () => {
+    vi.useFakeTimers()
+    try {
+      // Wi-Fi that is connected to nothing: the request neither arrives nor fails by itself
+      vi.spyOn(globalThis, 'fetch').mockImplementation((_, init) => new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('timed out', 'TimeoutError')))
+      }))
+      let answer = 'still waiting'
+      void checkForUpdate().then(result => { answer = result })
+      await vi.advanceTimersByTimeAsync(7_000)
+      expect(answer).toBe('still waiting')
+      await vi.advanceTimersByTimeAsync(2_000)
+      expect(answer).toBe('unreachable')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('reloads into the new version', async () => {
     published('99.0.0')
     const reload = vi.fn()
