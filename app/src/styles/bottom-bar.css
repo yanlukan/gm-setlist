@@ -49,6 +49,10 @@
 @media (min-width: 600px) and (max-width: 900px) {
   .bb-prev, .bb-next { padding: 0 8px; }
   .bb-meta { gap: 5px; }
+  /* Practice has one button more, so less room: smaller letters, and no space before the last three */
+  body:not(.stage) .bb-meta { font-size: 11px; letter-spacing: -0.02em; }
+  body:not(.stage) .bb-next { gap: 2px; }
+  body:not(.stage) .bb-spacer { display: none; }
 }
 
 @media (max-width: 599px) {
