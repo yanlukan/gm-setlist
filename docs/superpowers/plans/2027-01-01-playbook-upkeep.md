@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Work on `main` in small commits; every push to `main` deploys to the iPads. `deploy.yml` runs the tests first.
-- Before every push, from `app/`: `npx vitest run`, `npx tsc --noEmit`, `npm run build && npm run check:release`. On 5.4.0: 1,473 tests in 105 files, and 488 pages with 0 problems and 34 warnings.
+- Before every push, from `app/`: `npx vitest run`, `npx tsc --noEmit`, `npm run build && npm run check:release`. On 5.4.0: 1,488 tests in 106 files, and 488 pages with 0 problems and 34 warnings.
 - Code files 800 lines or fewer (`src/tests/file-size.test.ts`). `use-store.ts` has 773 lines and `songs.ts` 794: a new job goes in a new file.
 - The database keeps its name (`playbook`), version (2), stores and keys. The live address and the repository name do not change.
 - Stage shows no new bar, message or button, and nothing on it reloads by itself.
@@ -98,7 +98,7 @@ Expected: PASS, no output from `tsc`.
 
 ### Task 2: The code nothing uses goes
 
-**Needs the player's yes first** (about 3,500 lines; git keeps them).
+**Needs the player's yes first** (about 3,600 lines; git keeps them).
 
 **Files:**
 - Delete: `app/src/components/import/` (669 lines: the import screen for the search server, which is down; the add-song command replaced it), `app/src/components/edit/SectionPicker.tsx` (129), `app/src/components/song/SectionRow.tsx` (137)
