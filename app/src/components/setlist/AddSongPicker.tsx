@@ -80,7 +80,7 @@ function CreateSongForm({ setlistId, onDone, onCreated }: {
         </button>
         <button onClick={handleCreate} disabled={!title.trim()} style={{
           flex: 1, padding: 12, borderRadius: 8, fontSize: 15, fontWeight: 600,
-          background: title.trim() ? 'var(--accent, #4a9eff)' : '#555', color: '#fff', border: 'none',
+          background: title.trim() ? 'var(--accent, #4a9eff)' : '#555', color: title.trim() ? 'var(--bg)' : '#fff', border: 'none',
         }}>
           Create
         </button>
@@ -178,7 +178,7 @@ export function AddSongPicker({ setlistId, currentTitles, onClose, onCreated }: 
                   fontSize: 16, fontWeight: 700,
                   background: inSetlist ? 'var(--accent, #4af)' : 'transparent',
                   border: inSetlist ? 'none' : '2px solid var(--accent, #4af)',
-                  color: inSetlist ? '#fff' : 'var(--accent, #4af)',
+                  color: inSetlist ? 'var(--bg)' : 'var(--accent, #4af)',
                 }}>
                   {inSetlist ? '\u2713' : '+'}
                 </span>

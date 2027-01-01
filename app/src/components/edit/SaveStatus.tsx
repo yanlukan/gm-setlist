@@ -7,15 +7,20 @@ const TEXT = {
   readonly: 'Not saving',
 } as const
 
+/** What to do about it. Not a backup: it is made from what is saved, so it would not hold the change. */
+const ADVICE: Partial<Record<keyof typeof TEXT, string>> = {
+  failed: 'The last change could not be saved. Write it down, then reload and check it.',
+  readonly: 'The saved data could not be read, so nothing is being saved. Reload.',
+}
+
 /** Beside Done while editing: whether the changes are safely written. */
 export function SaveStatus() {
   const status = useStore(s => s.saveStatus)
-  const bad = status === 'failed' || status === 'readonly'
   return (
     <span
       className={`tb-save is-${status}`}
       role="status"
-      title={bad ? 'Your changes are NOT being saved. Take a backup from the menu, then reload.' : undefined}
+      title={ADVICE[status]}
     >
       {status === 'saved' && <span aria-hidden="true">&#10003; </span>}
       {TEXT[status]}

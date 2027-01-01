@@ -67,10 +67,15 @@ describe('the save status while editing', () => {
     expect(within(setup()).getByRole('status')).toHaveTextContent(text)
   })
 
-  it('warns in words, not just colour, that nothing is being saved', () => {
-    useStore.setState({ editMode: true, saveStatus: 'failed' })
+  it.each([
+    ['failed', 'could not be saved'],
+    ['readonly', 'nothing is being saved'],
+  ] as const)('warns in words, not just colour, when it is %s, and never sends the player to a backup without the change', (status, words) => {
+    useStore.setState({ editMode: true, saveStatus: status })
     render(<PracticeScreen />)
-    expect(within(setup()).getByRole('status')).toHaveAttribute('title', expect.stringContaining('NOT being saved'))
+    const advice = within(setup()).getByRole('status').getAttribute('title')
+    expect(advice).toContain(words)
+    expect(advice).not.toMatch(/backup/i)
   })
 })
 
