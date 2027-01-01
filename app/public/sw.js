@@ -39,6 +39,11 @@ self.addEventListener('activate', event => {
   )
 })
 
+/** A build file that came as itself: a login page or an error page answering 200 in its place is none. */
+function isBuildFile(response) {
+  return response.ok && !(response.headers.get('content-type') || '').includes('text/html')
+}
+
 /** Names of the hashed build files that a page, script or stylesheet refers to. */
 function assetNames(text) {
   return Array.from(text.matchAll(/assets\/([\w.-]+-[\w-]{8}\.\w+)/g), match => match[1])
@@ -59,7 +64,7 @@ async function cacheAssets(html, cache) {
     let response = await cache.match(ASSETS + name)
     if (!response) {
       response = await fetch(ASSETS + name)
-      if (!response.ok) {
+      if (!isBuildFile(response)) {
         // The page's own script and stylesheet must be there. A name found
         // inside a script may just be text that looks like one.
         if (direct) throw new Error(`${name} failed: ${response.status}`)
@@ -150,7 +155,7 @@ async function cacheFirst(request) {
   const cached = await caches.match(request)
   if (cached) return cached
   const response = await fetch(request)
-  if (response.ok) {
+  if (isBuildFile(response)) {
     const cache = await caches.open(CACHE_NAME)
     cache.put(request, response.clone())
   }
@@ -185,6 +190,9 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+  // Which version is out is for the site to say. An answer kept from before would
+  // tell an offline player "up to date", or offer an update that cannot be fetched.
+  if (url.pathname === SHELL + 'version.json') return
 
   // The app is one page: any page address in scope opens it. A file opened
   // directly (manifest.json, an icon) is fetched as itself.

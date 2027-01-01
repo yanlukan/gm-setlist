@@ -243,6 +243,23 @@ describe('a new deploy', () => {
     expect(await (await worker.request(PAGE)).text()).toBe(NEW_PAGE)
   })
 
+  it('never keeps a web page that answers in place of the code, such as a login page', async () => {
+    // A 200 with a page in it passed for the script: the app then opened blank, offline too
+    const worker = loadWorker(
+      network({
+        [PAGE]: async () => html(NEW_PAGE),
+        [asset(NEW_JS)]: async () => html('<html>Log in to the Wi-Fi</html>'),
+        [asset(NEW_CSS)]: text('css'),
+      }),
+      OLD_DEPLOY_KEPT,
+    )
+    expect(await (await worker.request(PAGE)).text()).toBe(OLD_PAGE)
+    await worker.settle()
+    expect(await worker.kept()).toBe(OLD_PAGE)
+    expect(await worker.kept(asset(OLD_JS))).toBe('old js')
+    expect(await worker.kept(asset(NEW_JS))).toBeUndefined()
+  })
+
   it('never keeps a page without the app in it, such as a maintenance page', async () => {
     const worker = loadWorker(network({ [PAGE]: async () => html('<h1>Down for maintenance</h1>') }), OLD_DEPLOY_KEPT)
     expect(await (await worker.request(PAGE)).text()).toBe(OLD_PAGE)
@@ -272,6 +289,19 @@ describe('installing', () => {
 })
 
 describe('app files', () => {
+  it('lets the question "which version is out?" go to the site, never to the cache', async () => {
+    // Answered from the cache, an offline app said it was the newest, or offered an update it could not fetch
+    const worker = loadWorker(async () => { throw new TypeError('offline') }, { [`${PAGE}version.json`]: '{"version":"1.0.0"}' })
+    expect(() => worker.request(`${PAGE}version.json`, 'cors')).toThrow('worker did not respond')
+  })
+
+  it('hands on but does not keep a web page that answers in place of a build file', async () => {
+    const worker = loadWorker(async () => html('<html>Log in to the Wi-Fi</html>'))
+    await worker.request(asset(NEW_JS), 'cors')
+    await worker.settle()
+    expect(await worker.kept(asset(NEW_JS))).toBeUndefined()
+  })
+
   it('serves hashed build files from the cache without touching the network', async () => {
     const fetchSpy = vi.fn(async () => new Response('network'))
     const file = asset('index-abc12345.js')

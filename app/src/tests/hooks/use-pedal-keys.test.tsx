@@ -20,6 +20,20 @@ describe('page-turner pedal keys', () => {
     expect(onPrev).toHaveBeenCalledOnce()
   })
 
+  it('turns one page for one press, however long the foot stays down', () => {
+    // A held pedal repeats its key: on Stage nine repeats went from song 1 to song 11
+    const onNext = vi.fn()
+    renderHook(() => usePedalKeys({ onNext, onPrev: vi.fn() }, true))
+    press('PageDown')
+    const held = new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true, cancelable: true, repeat: true })
+    window.dispatchEvent(held)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true, repeat: true }))
+    expect(onNext).toHaveBeenCalledOnce()
+    expect(held.defaultPrevented).toBe(true) // and the browser does not scroll the page with it
+    press('PageDown')
+    expect(onNext).toHaveBeenCalledTimes(2)
+  })
+
   it('does nothing while typing in a chord field', () => {
     const onNext = vi.fn()
     renderHook(() => usePedalKeys({ onNext, onPrev: vi.fn() }, true))

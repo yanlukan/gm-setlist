@@ -30,13 +30,13 @@ export function usePedalKeys(handlers: PedalHandlers, enabled: boolean) {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (isTyping(e.target)) return
 
-      if (NEXT_KEYS.has(e.key)) {
-        e.preventDefault()
-        handlersRef.current.onNext()
-      } else if (PREV_KEYS.has(e.key)) {
-        e.preventDefault()
-        handlersRef.current.onPrev()
-      }
+      const next = NEXT_KEYS.has(e.key)
+      if (!next && !PREV_KEYS.has(e.key)) return
+      e.preventDefault()
+      // A foot left on the pedal repeats its key: one press is one page, however long
+      if (e.repeat) return
+      if (next) handlersRef.current.onNext()
+      else handlersRef.current.onPrev()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
