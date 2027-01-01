@@ -4,6 +4,7 @@ import { useStore } from './store/use-store'
 import { exportAllData } from './store/persistence'
 import { migrateFromLocalStorage } from './store/migrate'
 import { BottomBar } from './components/layout/BottomBar'
+import { RestoreModal } from './components/shared/RestoreModal'
 import { UpdateBar } from './components/layout/UpdateBar'
 import { startUpdateChecks } from './hooks/use-update-check'
 import { StageScreen } from './components/stage/StageScreen'
@@ -15,9 +16,9 @@ import { useWakeLock } from './hooks/use-wake-lock'
 // Error boundary. It must never be able to destroy the user's data: a crash on
 // stage is recoverable, a wiped setlist is not. Saving a backup comes first,
 // reloading second, and erasing everything is behind two confirmations.
-class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
-  state = { error: null as Error | null }
-  static getDerivedStateFromError(error: Error) { return { error } }
+class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null; restoring: boolean }> {
+  state = { error: null as Error | null, restoring: false }
+  static getDerivedStateFromError(error: Error) { return { error, restoring: false } }
 
   saveBackup = async () => {
     try {
@@ -55,7 +56,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
             {this.state.error.message}
           </pre>
           <p style={{ fontSize: 14, color: '#bbb', marginTop: 16 }}>
-            Your setlists are still saved. Reload first.
+            Your setlists are still saved. Reload first. If this screen comes back, go back to a restore point.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}>
             <button onClick={() => location.reload()} style={{ ...btn, background: '#4a9eff' }}>
@@ -64,7 +65,13 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
             <button onClick={this.saveBackup} style={{ ...btn, background: '#3f3f46' }}>
               Save Backup File
             </button>
+            {/* When saved data is what stops the app, reloading only brings this screen back.
+                The restore points need neither the store nor the rest of the app. */}
+            <button onClick={() => this.setState({ restoring: true })} style={{ ...btn, background: '#3f3f46' }}>
+              Restore points
+            </button>
           </div>
+          {this.state.restoring && <RestoreModal onClose={() => this.setState({ restoring: false })} />}
           <button
             onClick={this.eraseEverything}
             style={{
